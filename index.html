@@ -1,948 +1,2007 @@
-<!-- ... existing code ... -->
-          <button type="submit"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Masuk ke Sistem</span>
-          </button>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIN 17 Aceh Barat - Sistem Absensi Guru Digital</title>
 
-          <!-- Info Akun Uji Coba (Demo GitHub Pages) -->
-          <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-600">
-            <p class="font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600"></i>
-              Akun Uji Coba (Siap Pakai):
-            </p>
-            <div class="grid grid-cols-1 gap-1.5 font-mono text-[10px] sm:text-[11px]">
-              <button type="button" id="btn-demo-admin"
-                class="text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 transition-colors flex items-center justify-between gap-2">
-                <span><strong>Admin:</strong> admin@sman1nusantara.sch.id</span>
-                <span class="text-slate-400">password123</span>
-              </button>
-              <button type="button" id="btn-demo-guru"
-                class="text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 transition-colors flex items-center justify-between gap-2">
-                <span><strong>Guru:</strong> siti.aminah@sman1nusantara.sch.id</span>
-                <span class="text-slate-400">password123</span>
-              </button>
-            </div>
-          </div>
-        </form>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        <!-- REGISTER FORM (TEACHER) -->
-<!-- ... existing code ... -->
-      <div class="relative z-10 mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-        <span id="auth-school-badge">SMA Negeri 1 Nusantara</span>
-        <span>Firebase Realtime DB Sync</span>
-      </div>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        madrasah: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print Styles untuk Laporan Resmi */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+            @page { size: A4 landscape; margin: 14mm; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- LOADING OVERLAY                            -->
+    <!-- ========================================== -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center text-white">
+        <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-2xl flex flex-col items-center max-w-xs w-full mx-4">
+            <div class="w-12 h-12 border-4 border-madrasah-800 border-t-gold-500 rounded-full animate-spin mb-4"></div>
+            <h3 class="font-bold text-base text-madrasah-800">Menghubungkan ke Database</h3>
+            <p id="loading-text" class="text-xs text-slate-500 text-center mt-1">Sinkronisasi Firebase RTDB MIN 17 Aceh Barat...</p>
+        </div>
     </div>
 
-    <!-- Right Form Panel -->
-<!-- ... existing code ... -->
-    // =========================================================================
-    // 1. STORAGE ENGINE: AUTO CLOUD FIRESTORE / LOCALSTORAGE (GITHUB PAGES)
-    // =========================================================================
-    const fallbackFirebaseConfig = {
-      databaseURL: "https://siabsen-94190-default-rtdb.asia-southeast1.firebasedatabase.app/",
-      projectId: "siabsen-94190",
-      authDomain: "siabsen-94190.firebaseapp.com"
-    };
+    <!-- ========================================== -->
+    <!-- TOAST NOTIFICATION CONTAINER               -->
+    <!-- ========================================== -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    let firebaseConfig = fallbackFirebaseConfig;
-    try {
-      if (typeof __firebase_config !== "undefined" && __firebase_config) {
-        const parsed = typeof __firebase_config === "string"
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
-        firebaseConfig = {
-          ...parsed,
-          databaseURL: parsed.databaseURL || fallbackFirebaseConfig.databaseURL
-        };
-      }
-    } catch (e) {
-      console.warn("Using provided Realtime Database URL:", e);
-    }
+    <!-- ========================================== -->
+    <!-- CUSTOM CONFIRMATION MODAL                  -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-800">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6">Apakah Anda yakin ingin melanjutkan?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
 
-    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "hadirguru-sekolah-default";
-    const app = initializeApp(firebaseConfig);
-    let auth = null;
-    try {
-      auth = getAuth(app);
-    } catch (e) {
-      console.warn("Firebase Auth optional in RTDB direct mode:", e);
-    }
-    const db = getDatabase(app);
+    <!-- ========================================== -->
+    <!-- MODAL PANDUAN RULES FIREBASE (401 ERROR)   -->
+    <!-- ========================================== -->
+    <div id="rules-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-red-600 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    Akses Firebase RTDB Terkunci (401)
+                </h3>
+                <button onclick="closeRulesModal()" class="text-red-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700">
+                <p>Database Firebase Anda menolak akses baca/tulis (<strong>Permission Denied</strong>). Agar aplikasi dapat langsung berjalan di semua perangkat, ubah Rules di Firebase Console:</p>
+                <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600">
+                    <li>Buka <strong>Firebase Console</strong> &rarr; pilih project <strong>absen1-8385f</strong>.</li>
+                    <li>Masuk ke menu <strong>Build &rarr; Realtime Database &rarr; tab Rules</strong>.</li>
+                    <li>Ubah isi Rules menjadi seperti di bawah ini lalu klik <strong>Publish</strong>:</li>
+                </ol>
+                <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-xs font-mono overflow-x-auto">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</pre>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeRulesModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold text-slate-700">Tutup</button>
+                    <button onclick="closeRulesModal(); syncAllData(true);" class="px-4 py-2 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-xs font-semibold">Coba Hubungkan Ulang</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    // Realtime Database References
-    const basePath = `artifacts/${appId}/public/data`;
-    const usersRef = ref(db, `${basePath}/users`);
-    const attendanceRef = ref(db, `${basePath}/attendance`);
-    const recapMetaRef = ref(db, `${basePath}/teacher_recap_meta`);
-    const settingsRef = ref(db, `${basePath}/school_settings/config`);
+    <!-- ========================================== -->
+    <!-- VIEW 1: HALAMAN LOGIN                      -->
+    <!-- ========================================== -->
+    <div id="login-view" class="hidden min-h-screen flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-madrasah-900 via-madrasah-800 to-emerald-950 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-72 h-72 bg-gold-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
 
-    function userRefById(id) {
-      return ref(db, `${basePath}/users/${id}`);
-    }
-    function attendanceRefById(id) {
-      return ref(db, `${basePath}/attendance/${id}`);
-    }
-    function recapMetaRefById(id) {
-      return ref(db, `${basePath}/teacher_recap_meta/${id}`);
-    }
+        <!-- Indikator Status Koneksi Pojok Kanan Atas (Login) -->
+        <div class="fixed top-4 right-4 z-20">
+            <button onclick="handleStatusClick()" class="db-status-badge flex items-center gap-2 bg-white/95 backdrop-blur px-3.5 py-2 rounded-full shadow-lg text-xs font-semibold border border-slate-200 transition hover:scale-105">
+                <span class="db-dot w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span class="db-label text-slate-700">Memeriksa RTDB...</span>
+            </button>
+        </div>
 
-    // =========================================================================
-    // 2. APPLICATION STATE & DEFAULT CONFIG
-    // =========================================================================
-<!-- ... existing code ... -->
-    async function ensureBaseFirebaseAuth() {
-      if (!isCloudConfigured) return { uid: "local-browser-user" };
-      if (auth.currentUser) return auth.currentUser;
-      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-        return cred.user;
-      }
-      const cred = await signInAnonymously(auth);
-      return cred.user;
-    }
+        <div class="w-full max-w-md z-10">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+                <!-- Header Madrasah -->
+                <div class="bg-madrasah-800 px-6 py-8 text-center text-white relative">
+                    <div class="w-16 h-16 bg-white/10 border-2 border-gold-500/80 rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg">
+                        <i data-lucide="book-open-check" class="w-8 h-8 text-gold-500"></i>
+                    </div>
+                    <h1 class="text-xl font-extrabold tracking-tight">MIN 17 ACEH BARAT</h1>
+                    <p class="text-emerald-200 text-xs font-medium mt-1">Sistem Absensi Guru Digital</p>
+                    <div class="mt-3 inline-flex items-center gap-2 bg-madrasah-900/60 px-3 py-1 rounded-full text-xs text-emerald-100 border border-emerald-700/50">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-500"></i>
+                        <span class="live-clock font-mono font-semibold">--:--:-- WIB</span>
+                    </div>
+                </div>
 
-    async function seedTeacherDataIfNeeded() {
-      if (isSeeding) return;
-      isSeeding = true;
-      try {
-        const existingSettings = await dbGetSettings();
-        if (!existingSettings) {
-          await dbSaveSettings(state.settings);
-        }
+                <!-- Form Login -->
+                <div class="p-6 sm:p-8">
+                    <!-- Info Akun Demo -->
+                    <div id="demo-info-box" class="mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 relative">
+                        <button onclick="document.getElementById('demo-info-box').classList.add('hidden')" class="absolute top-2.5 right-2.5 text-amber-600 hover:text-amber-800 p-1" title="Tutup">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <p class="font-bold flex items-center gap-1.5 mb-1.5 text-amber-800">
+                            <i data-lucide="info" class="w-4 h-4 text-gold-600"></i> Akun Demo Awal:
+                        </p>
+                        <div class="space-y-1 text-amber-800/90">
+                            <p><span class="font-semibold">Admin:</span> user <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">admin</code> | sandi <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">admin123</code></p>
+                            <p><span class="font-semibold">Guru:</span> user <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">guru1</code> | sandi <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">guru123</code></p>
+                        </div>
+                    </div>
 
-        const existingUsers = await dbGetAllUsers();
-        if (existingUsers.length > 0) {
-          if (!isCloudConfigured) {
-            state.users = existingUsers;
-            state.attendance = readLocal(LOCAL_DB_KEYS.attendance, []);
-            state.recapMeta = readLocal(LOCAL_DB_KEYS.recapMeta, {});
-          }
-          isSeeding = false;
-          return;
-        }
-<!-- ... existing code ... -->
-        const createdUsers = [];
-        for (const u of sampleUsers) {
-          const created = await dbAddUser(u);
-          createdUsers.push(created);
-        }
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-madrasah-600 focus:bg-white transition">
+                            </div>
+                        </div>
 
-        const today = getTodayDateString();
-<!-- ... existing code ... -->
-        for (const rec of sampleAttendance) {
-          await dbAddAttendance({ ...rec, createdAt: Date.now() });
-        }
-      } catch (err) {
-        console.error("Seed error:", err);
-      } finally {
-        isSeeding = false;
-      }
-    }
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+                                    class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-madrasah-600 focus:bg-white transition">
+                                <button type="button" id="toggle-login-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
 
-    // =========================================================================
-    // 4. SEED REALISTIC INDONESIAN TEACHER DATA IF EMPTY
-    // =========================================================================
-    let isSeeding = false;
+                        <button type="submit" id="login-submit-btn"
+                            class="w-full py-3.5 px-4 bg-madrasah-800 hover:bg-madrasah-700 text-white font-semibold rounded-xl shadow-lg shadow-madrasah-800/20 transition flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span>Masuk ke Sistem</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    async function ensureBaseFirebaseAuth() {
-      if (!auth) return { uid: "rtdb-direct-session" };
-      try {
-        if (auth.currentUser) return auth.currentUser;
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          return cred.user;
-        }
-        const cred = await signInAnonymously(auth);
-        return cred.user;
-      } catch (e) {
-        console.warn("Continuing without Firebase Auth session (RTDB mode):", e);
-        return { uid: "rtdb-direct-session" };
-      }
-    }
+    <!-- ========================================== -->
+    <!-- VIEW 2: APLIKASI UTAMA (ADMIN & GURU)      -->
+    <!-- ========================================== -->
+    <div id="app-view" class="hidden min-h-screen flex-1 flex flex-col">
+        <!-- Top Navbar -->
+        <header class="bg-madrasah-800 text-white shadow-md sticky top-0 z-30 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 gap-2">
+                    <!-- Logo & Identitas -->
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 bg-white/10 border border-gold-500/70 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="book-open-check" class="w-5 h-5 text-gold-500"></i>
+                        </div>
+                        <div class="truncate">
+                            <h1 id="header-school-name" class="font-bold text-sm sm:text-base leading-tight truncate">MIN 17 Aceh Barat</h1>
+                            <p class="text-[11px] text-emerald-200 leading-tight">Absensi Guru Digital</p>
+                        </div>
+                    </div>
 
-    async function seedTeacherDataIfNeeded() {
-      if (isSeeding) return;
-      isSeeding = true;
-      try {
-        // Ensure settings node exists
-        const settingsSnap = await get(settingsRef);
-        if (!settingsSnap.exists()) {
-          await set(settingsRef, state.settings);
-        }
+                    <!-- Jam Real-time (Desktop) -->
+                    <div class="hidden lg:flex flex-col items-center bg-madrasah-900/50 px-4 py-1.5 rounded-xl border border-emerald-700/50">
+                        <span class="live-clock font-mono font-bold text-sm text-gold-500">--:--:-- WIB</span>
+                        <span class="live-date text-[11px] text-emerald-100">Memuat tanggal...</span>
+                    </div>
 
-        const existingUsersSnap = await get(usersRef);
-        if (existingUsersSnap.exists()) {
-          isSeeding = false;
-          return;
-        }
+                    <!-- Status RTDB, Tombol Sinkron, User & Logout -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button onclick="handleStatusClick()" title="Status Koneksi Firebase RTDB" class="db-status-badge hidden sm:flex items-center gap-1.5 bg-madrasah-900/60 hover:bg-madrasah-900 px-3 py-1.5 rounded-xl text-[11px] font-medium border border-emerald-700/50 transition">
+                            <span class="db-dot w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="db-label text-emerald-100">Online RTDB</span>
+                        </button>
 
-        const sampleUsers = [
-          {
-            uid: "admin-tu-01",
-            nip: "198911202015032004",
-            nama: "Rina Kartika, S.Kom.",
-            mapel: "Operator TU & Kurikulum",
-            statusKepegawaian: "PNS",
-            noHp: "0812-7700-1101",
-            email: "admin@sman1nusantara.sch.id",
-            password: "password123",
-            role: "admin",
-            activeSessionUid: null
-          },
-          {
-            uid: "guru-01",
-            nip: "198408172009022005",
-            nama: "Dra. Siti Aminah, M.Pd.",
-            mapel: "Bahasa Indonesia",
-            statusKepegawaian: "PNS",
-            noHp: "0812-8899-1122",
-            email: "siti.aminah@sman1nusantara.sch.id",
-            password: "password123",
-            role: "user",
-            activeSessionUid: null
-          },
-          {
-            uid: "guru-02",
-            nip: "198703212011011007",
-            nama: "Budi Santoso, S.Pd., M.Si.",
-            mapel: "Matematika",
-            statusKepegawaian: "PNS",
-            noHp: "0813-4455-6677",
-            email: "budi.santoso@sman1nusantara.sch.id",
-            password: "password123",
-            role: "user",
-            activeSessionUid: null
-          },
-          {
-            uid: "guru-03",
-            nip: "199206152022212011",
-            nama: "Dewi Lestari, S.Pd.",
-            mapel: "Biologi",
-            statusKepegawaian: "PPPK",
-            noHp: "0857-2233-4455",
-            email: "dewi.lestari@sman1nusantara.sch.id",
-            password: "password123",
-            role: "user",
-            activeSessionUid: null
-          },
-          {
-            uid: "guru-04",
-            nip: "199011042023211009",
-            nama: "Agus Pratama, S.Or.",
-            mapel: "Pendidikan Jasmani",
-            statusKepegawaian: "PPPK",
-            noHp: "0821-9988-7766",
-            email: "agus.pratama@sman1nusantara.sch.id",
-            password: "password123",
-            role: "user",
-            activeSessionUid: null
-          },
-          {
-            uid: "guru-05",
-            nip: "4538771672130042",
-            nama: "Nurul Hidayah, S.Pd.I.",
-            mapel: "Pendidikan Agama Islam",
-            statusKepegawaian: "Guru Honorer",
-            noHp: "0878-3344-5566",
-            email: "nurul.hidayah@sman1nusantara.sch.id",
-            password: "password123",
-            role: "user",
-            activeSessionUid: null
-          }
-        ];
+                        <button onclick="syncAllData(true)" title="Sinkronkan Data Terbaru" class="p-2 sm:px-3 sm:py-2 bg-emerald-700/70 hover:bg-emerald-600 text-white rounded-xl transition flex items-center gap-1.5 text-xs font-medium">
+                            <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+                            <span class="hidden md:inline">Sinkronkan</span>
+                        </button>
 
-        const createdUsers = [];
-        for (const u of sampleUsers) {
-          const newRef = push(usersRef);
-          await set(newRef, u);
-          createdUsers.push({ docId: newRef.key, ...u });
-        }
+                        <div class="text-right hidden md:block pl-1 border-l border-emerald-700/60">
+                            <p id="nav-user-name" class="text-xs font-bold leading-tight">Nama Pengguna</p>
+                            <p id="nav-user-role" class="text-[10px] text-gold-500 font-semibold uppercase tracking-wider">Role</p>
+                        </div>
 
-        const today = getTodayDateString();
-        const ym = getCurrentMonthString();
-        const day1 = `${ym}-02`;
-        const day2 = `${ym}-03`;
+                        <button id="logout-btn" title="Keluar" class="p-2 sm:px-3 sm:py-2 bg-madrasah-900/70 hover:bg-red-600 text-white rounded-xl transition flex items-center gap-1.5 text-xs font-medium">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Keluar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-        const g1 = createdUsers[1];
-        const g2 = createdUsers[2];
-        const g3 = createdUsers[3];
-        const g4 = createdUsers[4];
-        const g5 = createdUsers[5];
+            <!-- Bar Jam & Status Mobile -->
+            <div class="lg:hidden bg-madrasah-900/75 px-4 py-1.5 flex items-center justify-between text-xs border-t border-emerald-700/40">
+                <span class="live-date text-emerald-100 truncate">Memuat tanggal...</span>
+                <div class="flex items-center gap-2 shrink-0 ml-2">
+                    <span class="live-clock font-mono font-bold text-gold-500">--:--:-- WIB</span>
+                </div>
+            </div>
+        </header>
 
-        const sampleAttendance = [
-          {
-            userId: g1.uid,
-            userDocId: g1.docId,
-            nama: g1.nama,
-            nip: g1.nip,
-            mapel: g1.mapel,
-            statusKepegawaian: g1.statusKepegawaian,
-            tanggal: today,
-            jamMasuk: "06:48",
-            jamPulang: "",
-            status: "Hadir",
-            telatMenit: 0,
-            keterangan: "Hadir tepat waktu sebelum jam pertama"
-          },
-          {
-            userId: g2.uid,
-            userDocId: g2.docId,
-            nama: g2.nama,
-            nip: g2.nip,
-            mapel: g2.mapel,
-            statusKepegawaian: g2.statusKepegawaian,
-            tanggal: today,
-            jamMasuk: "07:22",
-            jamPulang: "",
-            status: "Terlambat",
-            telatMenit: 22,
-            keterangan: "Terlambat karena kemacetan lalu lintas"
-          },
-          {
-            userId: g3.uid,
-            userDocId: g3.docId,
-            nama: g3.nama,
-            nip: g3.nip,
-            mapel: g3.mapel,
-            statusKepegawaian: g3.statusKepegawaian,
-            tanggal: today,
-            jamMasuk: "-",
-            jamPulang: "-",
-            status: "Dinas Luar",
-            telatMenit: 0,
-            keterangan: "MGMP Biologi Tingkat Kota (ST No. 421/092)"
-          },
-          {
-            userId: g4.uid,
-            userDocId: g4.docId,
-            nama: g4.nama,
-            nip: g4.nip,
-            mapel: g4.mapel,
-            statusKepegawaian: g4.statusKepegawaian,
-            tanggal: today,
-            jamMasuk: "06:55",
-            jamPulang: "",
-            status: "Hadir",
-            telatMenit: 0,
-            keterangan: "Siap mengajar lapangan"
-          },
-          {
-            userId: g2.uid,
-            userDocId: g2.docId,
-            nama: g2.nama,
-            nip: g2.nip,
-            mapel: g2.mapel,
-            statusKepegawaian: g2.statusKepegawaian,
-            tanggal: day1,
-            jamMasuk: "07:35",
-            jamPulang: "15:35",
-            status: "Terlambat",
-            telatMenit: 35,
-            keterangan: "Mengantar anak berobat pagi"
-          },
-          {
-            userId: g5.uid,
-            userDocId: g5.docId,
-            nama: g5.nama,
-            nip: g5.nip,
-            mapel: g5.mapel,
-            statusKepegawaian: g5.statusKepegawaian,
-            tanggal: day2,
-            jamMasuk: "07:18",
-            jamPulang: "15:32",
-            status: "Terlambat",
-            telatMenit: 18,
-            keterangan: "Ban motor bocor di perjalanan"
-          }
-        ];
+        <!-- Navigasi Tab -->
+        <nav class="bg-white border-b border-slate-200 sticky top-16 z-20 shadow-xs no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="nav-tabs" class="flex overflow-x-auto gap-1 sm:gap-2 py-2">
+                    <!-- Diisi dinamis JS -->
+                </div>
+            </div>
+        </nav>
 
-        for (const rec of sampleAttendance) {
-          const newAttRef = push(attendanceRef);
-          await set(newAttRef, { ...rec, createdAt: Date.now() });
-        }
-      } catch (err) {
-        console.error("Seed error:", err);
-      } finally {
-        isSeeding = false;
-      }
-    }
+        <!-- Konten Utama -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    // =========================================================================
-    // 5. AUTHENTICATION, DEMO LOGIN, REGISTRATION & SESSION PERSISTENCE
-    // =========================================================================
-<!-- ... existing code ... -->
-    async function completeUserSession(userProfile) {
-      const fbUser = await ensureBaseFirebaseAuth();
-      if (userProfile.docId) {
-        await update(userRefById(userProfile.docId), {
-          activeSessionUid: fbUser.uid
-        });
-        try {
-          localStorage.setItem(SESSION_STORAGE_KEY, userProfile.docId);
-        } catch (e) {}
-      }
-      state.currentUser = { ...userProfile, activeSessionUid: fbUser.uid };
-      enterMainApp();
-    }
+            <!-- ========================================== -->
+            <!-- PANEL ADMIN                                -->
+            <!-- ========================================== -->
+            <div id="admin-panels" class="hidden space-y-6">
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
+                <!-- ADMIN TAB 1: DASHBOARD -->
+                <section id="tab-admin-dashboard" class="admin-tab-content space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Dashboard Pantauan Hari Ini</h2>
+                            <p class="text-sm text-slate-500">Ringkasan kehadiran guru <span class="live-date font-medium text-madrasah-700"></span></p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 bg-emerald-50 text-madrasah-800 px-3.5 py-2 rounded-xl text-xs font-semibold border border-emerald-200">
+                            <i data-lucide="clock" class="w-4 h-4 text-gold-600"></i>
+                            <span>Jam Kerja: <span id="dash-jam-masuk">07:30</span> - <span id="dash-jam-pulang">14:00</span> WIB</span>
+                        </div>
+                    </div>
 
-      try {
-        await ensureBaseFirebaseAuth();
-        await seedTeacherDataIfNeeded();
+                    <!-- Kartu Statistik -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Total Guru</p>
+                                <p id="stat-total-guru" class="text-2xl font-extrabold text-slate-800">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Hadir</p>
+                                <p id="stat-hadir" class="text-2xl font-extrabold text-emerald-700">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="clock-alert" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Terlambat</p>
+                                <p id="stat-terlambat" class="text-2xl font-extrabold text-amber-600">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Izin / Sakit</p>
+                                <p id="stat-izin" class="text-2xl font-extrabold text-blue-600">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5 col-span-2 lg:col-span-1">
+                            <div class="w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Belum Absen</p>
+                                <p id="stat-belum" class="text-2xl font-extrabold text-red-600">0</p>
+                            </div>
+                        </div>
+                    </div>
 
-        const usersSnap = await get(usersRef);
-        const usersVal = usersSnap.val() || {};
-        let matchedUser = null;
-        Object.entries(usersVal).forEach(([key, data]) => {
-          if (data && (data.email || "").trim().toLowerCase() === email && data.password === password) {
-            matchedUser = { docId: key, ...data };
-          }
-        });
+                    <!-- Tabel Pantauan Hari Ini -->
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="activity" class="w-4 h-4 text-madrasah-600"></i>
+                                Daftar Kehadiran Guru Hari Ini
+                            </h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Nama Guru & NIP</th>
+                                        <th class="py-3 px-4 font-semibold">Jabatan</th>
+                                        <th class="py-3 px-4 font-semibold">Masuk</th>
+                                        <th class="py-3 px-4 font-semibold">Pulang</th>
+                                        <th class="py-3 px-4 font-semibold">Status</th>
+                                        <th class="py-3 px-4 font-semibold">Keterangan / Lokasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="today-monitor-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-        if (!matchedUser) {
-          showToast("Email atau kata sandi tidak sesuai. Silakan periksa kembali.", "error");
-          return;
-        }
+                <!-- ADMIN TAB 2: MANAJEMEN DATA ABSENSI -->
+                <section id="tab-admin-attendance" class="admin-tab-content hidden space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Manajemen Data Absensi</h2>
+                            <p class="text-sm text-slate-500">Tambah manual, edit, hapus, export CSV/Excel, dan cetak laporan resmi.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openAttendanceModal()" class="px-4 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Absensi
+                            </button>
+                            <button onclick="exportAttendanceCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV
+                            </button>
+                            <button onclick="printAttendanceReport()" class="px-4 py-2.5 bg-gold-600 hover:bg-gold-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+                            </button>
+                        </div>
+                    </div>
 
-        await completeUserSession(matchedUser);
-        showToast(`Selamat datang kembali, ${matchedUser.nama}!`, "success");
-      } catch (err) {
-        console.error("Login error:", err);
-        showToast("Gagal masuk ke sistem. Periksa koneksi internet Anda.", "error");
-      }
-    });
+                    <!-- Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 no-print">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Cari Nama Guru</label>
+                            <input type="text" id="filter-search" placeholder="Ketik nama..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Tanggal</label>
+                            <input type="date" id="filter-date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Bulan</label>
+                            <input type="month" id="filter-month" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Status</label>
+                            <select id="filter-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                <option value="">Semua Status</option>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Terlambat">Terlambat</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Sakit">Sakit</option>
+                                <option value="Alpha">Alpha</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="resetAttendanceFilters()" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">Reset Filter</button>
+                        </div>
+                    </div>
 
-    registerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nama = document.getElementById("reg-nama").value.trim();
-      const nip = document.getElementById("reg-nip").value.trim();
-      const statusKepegawaian = document.getElementById("reg-pegawai").value;
-      const mapel = document.getElementById("reg-mapel").value.trim();
-      const noHp = document.getElementById("reg-hp").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      const password = document.getElementById("reg-password").value;
+                    <!-- Area Cetak & Tabel Data Absensi -->
+                    <div id="print-area" class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <!-- Kop Surat Khusus Cetak -->
+                        <div class="hidden print:block p-6 border-b-2 border-slate-800 text-center mb-4">
+                            <h2 class="text-sm font-bold uppercase tracking-wide">KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
+                            <h1 id="print-school-name" class="text-xl font-extrabold uppercase mt-0.5">MIN 17 ACEH BARAT</h1>
+                            <p id="print-school-address" class="text-xs text-slate-600 mt-0.5">Aceh Barat, Provinsi Aceh</p>
+                            <div class="mt-3 pt-2 border-t border-slate-300">
+                                <h3 class="text-base font-bold uppercase">LAPORAN REKAPITULASI ABSENSI GURU</h3>
+                                <p id="print-period-label" class="text-xs text-slate-600">Periode: Semua Data</p>
+                            </div>
+                        </div>
 
-      try {
-        await ensureBaseFirebaseAuth();
-        await seedTeacherDataIfNeeded();
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Tanggal</th>
+                                        <th class="py-3 px-4 font-semibold">Nama Guru</th>
+                                        <th class="py-3 px-4 font-semibold">Masuk</th>
+                                        <th class="py-3 px-4 font-semibold">Pulang</th>
+                                        <th class="py-3 px-4 font-semibold">Status</th>
+                                        <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                        <th class="py-3 px-4 font-semibold text-right no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-attendance-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
 
-        const usersSnap = await get(usersRef);
-        const usersVal = usersSnap.val() || {};
-        let exists = false;
-        Object.values(usersVal).forEach((data) => {
-          if (data && (data.email || "").trim().toLowerCase() === email) {
-            exists = true;
-          }
-        });
+                        <!-- Tanda Tangan Kepala Madrasah Khusus Cetak -->
+                        <div class="hidden print:flex justify-end p-8 mt-6">
+                            <div class="text-center w-64">
+                                <p class="text-xs">Aceh Barat, <span id="print-today-date"></span></p>
+                                <p class="text-xs font-semibold mt-1">Kepala Madrasah,</p>
+                                <div class="h-16"></div>
+                                <p id="print-headmaster-name" class="text-sm font-bold underline">Kepala MIN 17 Aceh Barat</p>
+                                <p class="text-xs">NIP. <span id="print-headmaster-nip">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-        if (exists) {
-          showToast("Email tersebut sudah terdaftar. Silakan masuk atau gunakan Lupa Kata Sandi.", "warning");
-          return;
-        }
+                <!-- ADMIN TAB 3: MANAJEMEN PENGGUNA -->
+                <section id="tab-admin-users" class="admin-tab-content hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Manajemen Pengguna & Guru</h2>
+                            <p class="text-sm text-slate-500">Tambah, edit data, ubah username/sandi siapa saja, atau hapus akun.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="user-search-input" placeholder="Cari nama / NIP / username..." class="w-full sm:w-64 pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <button onclick="openUserModal()" class="px-4 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Pengguna
+                            </button>
+                        </div>
+                    </div>
 
-        if (auth) {
-          try {
-            await createUserWithEmailAndPassword(auth, email, password);
-          } catch (fbRegErr) {}
-        }
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                                        <th class="py-3 px-4 font-semibold">NIP / NUPTK</th>
+                                        <th class="py-3 px-4 font-semibold">Jabatan / Mapel</th>
+                                        <th class="py-3 px-4 font-semibold">Username</th>
+                                        <th class="py-3 px-4 font-semibold">Role</th>
+                                        <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-        const activeFbUser = await ensureBaseFirebaseAuth();
-        const newProfile = {
-          uid: `guru-${Date.now()}`,
-          nip,
-          nama,
-          mapel,
-          statusKepegawaian,
-          noHp,
-          email,
-          password,
-          role: "user",
-          activeSessionUid: activeFbUser.uid
-        };
+                <!-- ADMIN TAB 4: MANAJEMEN PENGUMUMAN -->
+                <section id="tab-admin-announcements" class="admin-tab-content hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Pengumuman Madrasah</h2>
+                            <p class="text-sm text-slate-500">Informasi penting yang akan tampil langsung di halaman seluruh guru.</p>
+                        </div>
+                        <button onclick="openAnnouncementModal()" class="px-4 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="megaphone" class="w-4 h-4"></i> Buat Pengumuman
+                        </button>
+                    </div>
 
-        const newRef = push(usersRef);
-        await set(newRef, newProfile);
-        try {
-          localStorage.setItem(SESSION_STORAGE_KEY, newRef.key);
-        } catch (err) {}
+                    <div id="admin-announcements-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
 
-        state.currentUser = { docId: newRef.key, ...newProfile };
-        enterMainApp();
-        showToast(`Pendaftaran berhasil! Selamat datang, ${nama}.`, "success");
-      } catch (err) {
-        console.error("Register error:", err);
-        showToast("Gagal mendaftarkan akun guru baru.", "error");
-      }
-    });
+                <!-- ADMIN TAB 5: PENGATURAN SISTEM & AKUN ADMIN -->
+                <section id="tab-admin-settings" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Pengaturan Madrasah & Jam Kerja -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-madrasah-600"></i>
+                            Pengaturan Madrasah & Jam Kerja
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-5">Atur batas jam keterlambatan dan identitas laporan cetak.</p>
+                        <form id="system-settings-form" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Batas Jam Masuk (WIB)</label>
+                                    <input type="time" id="set-jam-masuk" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Pulang (WIB)</label>
+                                    <input type="time" id="set-jam-pulang" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
+                                <input type="text" id="set-school-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Madrasah</label>
+                                <input type="text" id="set-school-address" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Madrasah</label>
+                                    <input type="text" id="set-headmaster-name" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala Madrasah</label>
+                                    <input type="text" id="set-headmaster-nip" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-madrasah-800 hover:bg-madrasah-700 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                                Simpan Pengaturan Sistem
+                            </button>
+                        </form>
+                    </div>
 
-    async function handleLogout() {
-      try {
-        if (state.currentUser && state.currentUser.docId) {
-          await update(userRefById(state.currentUser.docId), {
-            activeSessionUid: null
-          });
-        }
-      } catch (e) {}
+                    <!-- Pengaturan Akun Admin Sendiri -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-gold-600"></i>
+                            Ubah Akun Admin Saya
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-5">Perbarui nama, username, atau kata sandi akun admin Anda.</p>
+                        <form id="admin-profile-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Admin</label>
+                                <input type="text" id="admin-prof-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Username Admin</label>
+                                <input type="text" id="admin-prof-username" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Baru <span class="text-slate-400 font-normal">(Kosongkan jika tidak diubah)</span></label>
+                                <input type="password" id="admin-prof-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-gold-600 hover:bg-gold-700 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                                Perbarui Akun Admin
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
 
-      try {
-        await update(userRefById(state.currentUser.docId), {
-          password: newPwd
-        });
-        state.currentUser.password = newPwd;
+            <!-- ========================================== -->
+            <!-- PANEL USER / GURU                          -->
+            <!-- ========================================== -->
+            <div id="user-panels" class="hidden space-y-6">
 
-        try {
-          if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
-            await updatePassword(auth.currentUser, newPwd);
-          }
-        } catch (fbPwdErr) {}
+                <!-- USER TAB 1: DASHBOARD ABSENSI -->
+                <section id="tab-user-dashboard" class="user-tab-content space-y-6">
+                    <!-- Pengumuman Terbaru untuk Guru -->
+                    <div id="user-announcements-container" class="hidden space-y-2"></div>
 
-        closeModal("modal-change-own-password");
-        showToast("Kata sandi akun Anda berhasil diperbarui!", "success");
-      } catch (err) {
-        console.error("Change own password error:", err);
-        showToast("Gagal memperbarui kata sandi akun.", "error");
-      }
-    });
+                    <!-- Hero Card Absensi -->
+                    <div class="bg-gradient-to-br from-madrasah-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <p class="text-emerald-200 text-sm font-medium">Assalamu'alaikum,</p>
+                                <h2 id="user-welcome-name" class="text-2xl sm:text-3xl font-extrabold mt-0.5">Nama Guru</h2>
+                                <p id="user-welcome-info" class="text-xs sm:text-sm text-emerald-100/80 mt-1">NIP. - &bull; Jabatan</p>
+                                <div class="mt-4 inline-flex items-center gap-2 bg-white/10 px-3.5 py-1.5 rounded-full text-xs border border-white/15">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-500"></i>
+                                    <span class="live-date">Memuat tanggal...</span>
+                                </div>
+                            </div>
+                            <div class="bg-madrasah-900/60 border border-emerald-700/60 rounded-2xl p-5 text-center min-w-[200px]">
+                                <p class="text-xs text-emerald-200 uppercase tracking-wider font-semibold">Waktu Saat Ini</p>
+                                <p class="live-clock text-3xl font-mono font-extrabold text-gold-500 mt-1">--:--:--</p>
+                                <p class="text-[11px] text-emerald-200 mt-1">Batas Masuk: <span id="user-jam-masuk-info" class="font-bold text-white">07:30</span> WIB</p>
+                            </div>
+                        </div>
 
-      try {
-        await ensureBaseFirebaseAuth();
-        await seedTeacherDataIfNeeded();
-        const snap = await get(usersRef);
-        const usersVal = snap.val() || {};
-        let foundUser = null;
+                        <!-- Status Hari Ini & Tombol Absen -->
+                        <div class="relative z-10 mt-8 pt-6 border-t border-white/15">
+                            <div class="mb-5 bg-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs text-emerald-200">Status Absensi Hari Ini:</p>
+                                    <p id="user-today-status-text" class="text-lg font-bold text-white mt-0.5">Belum Melakukan Absensi</p>
+                                </div>
+                                <div class="flex gap-4 text-sm">
+                                    <div class="bg-madrasah-900/50 px-3.5 py-2 rounded-xl text-center">
+                                        <span class="block text-[10px] text-emerald-200 uppercase">Masuk</span>
+                                        <span id="user-today-in" class="font-mono font-bold">--:--</span>
+                                    </div>
+                                    <div class="bg-madrasah-900/50 px-3.5 py-2 rounded-xl text-center">
+                                        <span class="block text-[10px] text-emerald-200 uppercase">Pulang</span>
+                                        <span id="user-today-out" class="font-mono font-bold">--:--</span>
+                                    </div>
+                                </div>
+                            </div>
 
-        Object.entries(usersVal).forEach(([key, data]) => {
-          if (!data) return;
-          const u = { docId: key, ...data };
-          const uEmail = (u.email || "").trim().toLowerCase();
-          const uNip = (u.nip || "").replace(/[\s-]/g, "");
-          const uHp = (u.noHp || "").replace(/[\s-]/g, "");
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <button id="btn-check-in" onclick="handleUserCheckIn()" class="py-4 px-6 bg-gold-600 hover:bg-gold-500 disabled:bg-slate-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-2xl shadow-lg transition flex items-center justify-center gap-3 text-base">
+                                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                                    <span>ABSEN MASUK</span>
+                                </button>
+                                <button id="btn-check-out" onclick="handleUserCheckOut()" class="py-4 px-6 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-2xl shadow-lg transition flex items-center justify-center gap-3 text-base">
+                                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                                    <span>ABSEN PULANG</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-          if (
-            uEmail === emailInput &&
-            verifyNormalized.length > 0 &&
-            (uNip === verifyNormalized || uHp === verifyNormalized)
-          ) {
-            foundUser = u;
-          }
-        });
+                    <!-- Form Pengajuan Izin / Sakit -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
+                            <i data-lucide="file-plus-2" class="w-5 h-5 text-madrasah-600"></i>
+                            Ajukan Izin / Sakit (Hari Ini)
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Gunakan form ini jika Anda berhalangan hadir hari ini.</p>
+                        <form id="user-leave-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                                <select id="leave-status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                    <option value="Izin">Izin</option>
+                                    <option value="Sakit">Sakit</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alasan / Keterangan</label>
+                                <input type="text" id="leave-notes" required placeholder="Contoh: Sakit demam / Urusan keluarga" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <button type="submit" id="btn-submit-leave" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                                    Kirim Pengajuan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
 
-        if (!foundUser) {
-          showToast("Data tidak cocok. Periksa kembali Email dan NIP/No. HP terdaftar Anda.", "error");
-          return;
-        }
+                <!-- USER TAB 2: RIWAYAT ABSENSI PRIBADI -->
+                <section id="tab-user-history" class="user-tab-content hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Riwayat Absensi Saya</h2>
+                            <p class="text-sm text-slate-500">Rekap kehadiran pribadi Anda berdasarkan bulan.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-semibold text-slate-600">Bulan:</label>
+                            <input type="month" id="user-history-month" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                        </div>
+                    </div>
 
-      try {
-        await update(userRefById(targetDocId), {
-          password: newPwd
-        });
-        const verifiedEmail = document.getElementById("forgot-email").value.trim();
-        document.getElementById("login-email").value = verifiedEmail;
-        document.getElementById("login-password").value = "";
-        closeModal("modal-forgot-password");
-        showToast("Kata sandi berhasil diatur ulang! Silakan masuk dengan sandi baru.", "success");
-      } catch (err) {
-        console.error("Forgot password reset error:", err);
-        showToast("Gagal mengatur ulang kata sandi.", "error");
-      }
-    });
+                    <!-- Ringkasan Pribadi -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500 font-medium">Hadir</p>
+                            <p id="u-stat-hadir" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500 font-medium">Terlambat</p>
+                            <p id="u-stat-terlambat" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500 font-medium">Izin</p>
+                            <p id="u-stat-izin" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <p class="text-xs text-slate-500 font-medium">Sakit</p>
+                            <p id="u-stat-sakit" class="text-2xl font-extrabold text-purple-600 mt-1">0</p>
+                        </div>
+                    </div>
 
-    function attachRealtimeListeners() {
-      state.unsubscribers.forEach((unsub) => {
-        if (typeof unsub === "function") unsub();
-      });
-      state.unsubscribers = [];
+                    <!-- Tabel Riwayat -->
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Tanggal</th>
+                                        <th class="py-3 px-4 font-semibold">Masuk</th>
+                                        <th class="py-3 px-4 font-semibold">Pulang</th>
+                                        <th class="py-3 px-4 font-semibold">Status</th>
+                                        <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-      // 1. Settings Listener
-      const unsubSettings = onValue(settingsRef, (snap) => {
-        if (snap.exists()) {
-          state.settings = { ...state.settings, ...snap.val() };
-        }
-        document.getElementById("sidebar-school-name").textContent = state.settings.schoolName;
-        document.getElementById("auth-school-badge").textContent = state.settings.schoolName;
-        document.getElementById("teacher-shift-info").textContent =
-          `${state.settings.jamMasuk} - ${state.settings.jamPulang}`;
-        document.getElementById("teacher-toleransi-info").innerHTML =
-          `Toleransi keterlambatan: <strong>${state.settings.toleransiMenit} menit</strong>`;
+                <!-- USER TAB 3: PROFIL SAYA -->
+                <section id="tab-user-profile" class="user-tab-content hidden max-w-xl mx-auto space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-slate-200">
+                        <h3 class="text-xl font-bold text-slate-800 mb-1 flex items-center gap-2">
+                            <i data-lucide="user-cog" class="w-5 h-5 text-madrasah-600"></i>
+                            Profil & Keamanan Akun
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-6">Detail akun Anda dan pengaturan ubah kata sandi.</p>
 
-        if (state.currentUser?.role === "admin" && state.activeAdminTab === "settings") {
-          populateSettingsForm();
-        }
-      });
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-slate-500">Nama Lengkap</span><span id="prof-view-nama" class="font-bold text-slate-800">-</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">NIP / NUPTK</span><span id="prof-view-nip" class="font-mono text-slate-700">-</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Jabatan / Mapel</span><span id="prof-view-jabatan" class="text-slate-700">-</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Username</span><span id="prof-view-username" class="font-mono font-semibold text-madrasah-800">-</span></div>
+                        </div>
 
-      // 2. Users Listener
-      const unsubUsers = onValue(usersRef, (snap) => {
-        const val = snap.val() || {};
-        const list = Object.entries(val).map(([key, data]) => ({ docId: key, ...data }));
-        list.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
-        state.users = list;
+                        <form id="user-password-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Lama *</label>
+                                <input type="password" id="u-old-password" required placeholder="Masukkan kata sandi saat ini" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Baru *</label>
+                                <input type="password" id="u-new-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-madrasah-800 hover:bg-madrasah-700 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                                Ubah Kata Sandi
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
 
-        // Sync currentUser updates
-        if (state.currentUser?.docId) {
-          const updatedSelf = list.find((item) => item.docId === state.currentUser.docId);
-          if (updatedSelf) {
-            state.currentUser = updatedSelf;
-            document.getElementById("sidebar-user-name").textContent = updatedSelf.nama;
-          }
-        }
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+            &copy; <span id="footer-year">2026</span> <span id="footer-school-name" class="font-semibold text-madrasah-800">MIN 17 Aceh Barat</span> &bull; Sistem Absensi Guru Digital
+        </footer>
+    </div>
 
-        if (state.currentUser?.role === "admin") {
-          renderAdminDailyTable();
-          renderAdminRecapTable();
-          renderAdminUsersTable();
-        } else {
-          renderTeacherDashboard();
-        }
-      });
+    <!-- ========================================== -->
+    <!-- MODAL: TAMBAH / EDIT PENGGUNA (ADMIN)      -->
+    <!-- ========================================== -->
+    <div id="user-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-madrasah-800 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="user-modal-title" class="font-bold text-base">Tambah Pengguna Baru</h3>
+                <button onclick="closeUserModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="user-modal-form" class="p-6 space-y-4">
+                <input type="hidden" id="um-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="um-nama" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NUPTK</label>
+                        <input type="text" id="um-nip" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan / Mapel</label>
+                        <input type="text" id="um-jabatan" placeholder="Guru Kelas / Mapel" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Username *</label>
+                        <input type="text" id="um-username" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Role *</label>
+                        <select id="um-role" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            <option value="guru">Guru</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi <span id="um-pwd-hint" class="text-slate-400 font-normal">*</span></label>
+                    <input type="text" id="um-password" placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-      // 3. Attendance Listener
-      const unsubAttendance = onValue(attendanceRef, (snap) => {
-        const val = snap.val() || {};
-        const list = Object.entries(val).map(([key, data]) => ({ docId: key, ...data }));
-        list.sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-        state.attendance = list;
+    <!-- ========================================== -->
+    <!-- MODAL: TAMBAH / EDIT ABSENSI (ADMIN)       -->
+    <!-- ========================================== -->
+    <div id="attendance-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-madrasah-800 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="att-modal-title" class="font-bold text-base">Tambah Absensi Manual</h3>
+                <button onclick="closeAttendanceModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="attendance-modal-form" class="p-6 space-y-4">
+                <input type="hidden" id="am-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Guru *</label>
+                    <select id="am-user" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+                        <input type="date" id="am-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status *</label>
+                        <select id="am-status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                            <option value="Hadir">Hadir</option>
+                            <option value="Terlambat">Terlambat</option>
+                            <option value="Izin">Izin</option>
+                            <option value="Sakit">Sakit</option>
+                            <option value="Alpha">Alpha</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Masuk</label>
+                        <input type="time" id="am-in" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Pulang</label>
+                        <input type="time" id="am-out" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                    <input type="text" id="am-notes" placeholder="Catatan tambahan..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAttendanceModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm">Simpan Absensi</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        if (state.currentUser?.role === "admin") {
-          renderAdminDailyTable();
-          renderAdminRecapTable();
-          if (!document.getElementById("modal-edit-recap").classList.contains("hidden")) {
-            refreshRecapModalRows();
-          }
-        } else {
-          renderTeacherDashboard();
-        }
-      });
+    <!-- ========================================== -->
+    <!-- MODAL: TAMBAH / EDIT PENGUMUMAN (ADMIN)    -->
+    <!-- ========================================== -->
+    <div id="announcement-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-madrasah-800 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="ann-modal-title" class="font-bold text-base">Buat Pengumuman Baru</h3>
+                <button onclick="closeAnnouncementModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="announcement-modal-form" class="p-6 space-y-4">
+                <input type="hidden" id="ann-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Pengumuman *</label>
+                    <input type="text" id="ann-title" required placeholder="Contoh: Rapat Dewan Guru" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Isi Pengumuman *</label>
+                    <textarea id="ann-content" rows="4" required placeholder="Tulis detail pengumuman di sini..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAnnouncementModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-madrasah-800 hover:bg-madrasah-700 text-white rounded-xl text-sm font-semibold shadow-sm">Terbitkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-      // 4. Recap Metadata Listener
-      const unsubRecapMeta = onValue(recapMetaRef, (snap) => {
-        const val = snap.val() || {};
-        const map = {};
-        Object.entries(val).forEach(([key, data]) => {
-          map[key] = { docId: key, ...data };
-        });
-        state.recapMeta = map;
-        if (state.currentUser?.role === "admin") {
-          renderAdminRecapTable();
-        }
-      });
+    <!-- ========================================== -->
+    <!-- SCRIPT UTAMA (FIREBASE RTDB REST API)      -->
+    <!-- ========================================== -->
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI FIREBASE REALTIME DATABASE (REST API)
+        // =========================================================================
+        const FIREBASE_DB_URL = "https://absen1-8385f-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-      state.unsubscribers.push(unsubSettings, unsubUsers, unsubAttendance, unsubRecapMeta);
-    }
-
-      try {
-        const newAttRef = push(attendanceRef);
-        await set(newAttRef, {
-          userId: u.uid,
-          userDocId: u.docId,
-          nama: u.nama,
-          nip: u.nip || "-",
-          mapel: u.mapel || "-",
-          statusKepegawaian: u.statusKepegawaian || "PNS",
-          tanggal: today,
-          jamMasuk,
-          jamPulang: "",
-          status: evalRes.status,
-          telatMenit: evalRes.telatMenit,
-          keterangan:
-            evalRes.status === "Terlambat"
-              ? `Presensi masuk pukul ${jamMasuk} (Terlambat ${evalRes.telatMenit} menit)`
-              : `Presensi masuk pukul ${jamMasuk} (Tepat waktu)`,
-          createdAt: Date.now()
-        });
-        showToast(
-          evalRes.status === "Terlambat"
-            ? `Absen masuk tercatat (${jamMasuk}) — Terlambat ${evalRes.telatMenit} menit.`
-            : `Absen masuk berhasil (${jamMasuk}) — Tepat waktu!`,
-          evalRes.status === "Terlambat" ? "warning" : "success"
-        );
-      } catch (err) {
-        console.error("Check-in error:", err);
-        showToast("Gagal menyimpan absen masuk.", "error");
-      }
-    });
-
-    // Check-out Action
-    document.getElementById("btn-teacher-checkout").addEventListener("click", async () => {
-      const u = state.currentUser;
-      if (!u) return;
-
-      const today = getTodayDateString();
-      const todayRec = state.attendance.find(
-        (r) => (r.userDocId === u.docId || r.userId === u.uid) && r.tanggal === today
-      );
-      if (!todayRec) {
-        showToast("Anda belum melakukan absen masuk hari ini.", "warning");
-        return;
-      }
-
-      const jamPulang = getCurrentTimeHHMM();
-      try {
-        await update(attendanceRefById(todayRec.docId), {
-          jamPulang
-        });
-        showToast(`Absen pulang berhasil dicatat pada pukul ${jamPulang}.`, "success");
-      } catch (err) {
-        console.error("Check-out error:", err);
-        showToast("Gagal mencatat absen pulang.", "error");
-      }
-    });
-
-    // Open Leave Modal & Submit
-    document.getElementById("btn-teacher-leave").addEventListener("click", () => {
-      document.getElementById("leave-form").reset();
-      document.getElementById("modal-leave").classList.remove("hidden");
-    });
-
-    document.getElementById("leave-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const u = state.currentUser;
-      if (!u) return;
-
-      const today = getTodayDateString();
-      const status = document.getElementById("leave-status").value;
-      const keterangan = document.getElementById("leave-keterangan").value.trim();
-
-      try {
-        const newAttRef = push(attendanceRef);
-        await set(newAttRef, {
-          userId: u.uid,
-          userDocId: u.docId,
-          nama: u.nama,
-          nip: u.nip || "-",
-          mapel: u.mapel || "-",
-          statusKepegawaian: u.statusKepegawaian || "PNS",
-          tanggal: today,
-          jamMasuk: "-",
-          jamPulang: "-",
-          status,
-          telatMenit: 0,
-          keterangan,
-          createdAt: Date.now()
-        });
-        closeModal("modal-leave");
-        showToast(`Pengajuan ${status} berhasil dicatat.`, "success");
-      } catch (err) {
-        console.error("Leave submit error:", err);
-        showToast("Gagal mengirim pengajuan.", "error");
-      }
-    });
-
-          openConfirmDialog(
-            "Hapus Data Absensi",
-            "Catatan kehadiran guru ini akan dihapus permanen dari pangkalan data sekolah. Lanjutkan?",
-            async () => {
-              try {
-                await remove(attendanceRefById(id));
-                showToast("Catatan absensi berhasil dihapus.", "success");
-              } catch (err) {
-                showToast("Gagal menghapus data absensi.", "error");
-              }
+        let state = {
+            dbStatus: 'connecting', // 'online' | 'locked' | 'error'
+            currentUser: null,
+            users: [],
+            attendance: [],
+            announcements: [],
+            settings: {
+                namaSekolah: "MIN 17 Aceh Barat",
+                alamat: "Aceh Barat, Provinsi Aceh",
+                kepalaMadrasah: "Kepala MIN 17 Aceh Barat",
+                nipKepala: "-",
+                jamMasuk: "07:30",
+                jamPulang: "14:00"
             }
-          );
         };
-      });
-    }
 
-      try {
-        for (const t of missingTeachers) {
-          const newAttRef = push(attendanceRef);
-          await set(newAttRef, {
-            userId: t.uid,
-            userDocId: t.docId,
-            nama: t.nama,
-            nip: t.nip || "-",
-            mapel: t.mapel || "-",
-            statusKepegawaian: t.statusKepegawaian || "PNS",
-            tanggal: targetDate,
-            jamMasuk: "-",
-            jamPulang: "-",
-            status: "Alpa",
-            telatMenit: 0,
-            keterangan: "Ditandai Alpa oleh Admin (Belum melakukan presensi)",
-            createdAt: Date.now()
-          });
-        }
-        showToast(`${missingTeachers.length} guru yang belum absen pada ${targetDate} ditandai Alpa.`, "success");
-      } catch (err) {
-        showToast("Gagal memproses penandaan Alpa massal.", "error");
-      }
-    });
+        // Helper REST API Firebase RTDB
+        async function rtdbRequest(path, method = 'GET', body = null) {
+            const url = `${FIREBASE_DB_URL}/${path}.json`;
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body !== null) options.body = JSON.stringify(body);
 
-      try {
-        if (docId) {
-          await update(attendanceRefById(docId), payload);
-          showToast("Data absensi berhasil diperbarui!", "success");
-        } else {
-          const newAttRef = push(attendanceRef);
-          await set(newAttRef, { ...payload, createdAt: Date.now() });
-          showToast("Data absensi baru berhasil ditambahkan!", "success");
-        }
-        closeModal("modal-attendance-crud");
-      } catch (err) {
-        console.error("Attendance CRUD error:", err);
-        showToast("Gagal menyimpan data absensi.", "error");
-      }
-    });
-
-          try {
-            await update(attendanceRefById(id), {
-              status: "Hadir",
-              telatMenit: 0,
-              keterangan: existingKet
-                ? `${existingKet} [Pemutihan Keterlambatan oleh Admin]`
-                : "Pemutihan keterlambatan (Dispensasi Admin)"
-            });
-            showToast("Pemutihan keterlambatan berhasil diterapkan (0 menit).", "success");
-          } catch (err) {
-            showToast("Gagal menerapkan pemutihan.", "error");
-          }
-        };
-      });
-
-      // Save Row Handler
-      tbody.querySelectorAll("[data-save-recap-row]").forEach((btn) => {
-        btn.onclick = async () => {
-          const id = btn.dataset.saveRecapRow;
-          const tr = tbody.querySelector(`tr[data-recap-row-id="${id}"]`);
-          if (!tr) return;
-
-          const tanggal = tr.querySelector('[data-field="tanggal"]').value;
-          let status = tr.querySelector('[data-field="status"]').value;
-          const jamMasukRaw = tr.querySelector('[data-field="jamMasuk"]').value;
-          const jamPulangRaw = tr.querySelector('[data-field="jamPulang"]').value;
-          const keterangan = tr.querySelector('[data-field="keterangan"]').value.trim();
-
-          let telatMenit = 0;
-          if (status === "Terlambat" && jamMasukRaw) {
-            const evalRes = evaluateCheckInStatus(jamMasukRaw);
-            telatMenit = evalRes.telatMenit > 0 ? evalRes.telatMenit : 1;
-          } else if (status === "Hadir") {
-            telatMenit = 0;
-          }
-
-          try {
-            await update(attendanceRefById(id), {
-              tanggal,
-              status,
-              jamMasuk: jamMasukRaw || "-",
-              jamPulang: jamPulangRaw || "",
-              telatMenit,
-              keterangan
-            });
-            showToast("Baris absensi dalam rekap berhasil disimpan.", "success");
-          } catch (err) {
-            showToast("Gagal menyimpan perubahan baris.", "error");
-          }
-        };
-      });
-
-      // Delete Row Handler
-      tbody.querySelectorAll("[data-del-recap-row]").forEach((btn) => {
-        btn.onclick = async () => {
-          const id = btn.dataset.delRecapRow;
-          try {
-            await remove(attendanceRefById(id));
-            showToast("Baris absensi berhasil dihapus dari rekap.", "success");
-          } catch (err) {
-            showToast("Gagal menghapus baris absensi.", "error");
-          }
-        };
-      });
-    }
-
-    // Save Recap Status & Notes Metadata
-    document.getElementById("btn-save-recap-meta").addEventListener("click", async () => {
-      const teacherDocId = document.getElementById("recap-edit-teacher-doc-id").value;
-      const periodKey = document.getElementById("recap-edit-period-key").value;
-      if (!teacherDocId || !periodKey) return;
-
-      const manualStatus = document.getElementById("recap-edit-manual-status").value;
-      const catatan = document.getElementById("recap-edit-catatan").value.trim();
-      const metaDocId = `${teacherDocId}__${periodKey}`;
-
-      try {
-        await set(recapMetaRefById(metaDocId), {
-          teacherDocId,
-          periodKey,
-          manualStatus,
-          catatan,
-          updatedAt: Date.now()
-        });
-        showToast("Status pembinaan & catatan rekap berhasil disimpan!", "success");
-      } catch (err) {
-        console.error("Save recap meta error:", err);
-        showToast("Gagal menyimpan metadata rekap.", "error");
-      }
-    });
-
-    // Quick Add Row inside Edit Recap Modal
-    document.getElementById("btn-recap-add-row").addEventListener("click", () => {
-      document.getElementById("recap-new-tanggal").value = getTodayDateString();
-      document.getElementById("recap-quick-add-box").classList.remove("hidden");
-    });
-
-    document.getElementById("btn-recap-cancel-new-row").addEventListener("click", () => {
-      document.getElementById("recap-quick-add-box").classList.add("hidden");
-    });
-
-    document.getElementById("btn-recap-save-new-row").addEventListener("click", async () => {
-      const teacherDocId = document.getElementById("recap-edit-teacher-doc-id").value;
-      const teacher = state.users.find((u) => u.docId === teacherDocId);
-      if (!teacher) return;
-
-      const tanggal = document.getElementById("recap-new-tanggal").value;
-      let status = document.getElementById("recap-new-status").value;
-      const jamMasukRaw = document.getElementById("recap-new-masuk").value;
-      const keterangan = document.getElementById("recap-new-ket").value.trim();
-
-      let telatMenit = 0;
-      if ((status === "Hadir" || status === "Terlambat") && jamMasukRaw) {
-        const evalRes = evaluateCheckInStatus(jamMasukRaw);
-        status = evalRes.status;
-        telatMenit = evalRes.telatMenit;
-      }
-
-      try {
-        const newAttRef = push(attendanceRef);
-        await set(newAttRef, {
-          userId: teacher.uid,
-          userDocId: teacher.docId,
-          nama: teacher.nama,
-          nip: teacher.nip || "-",
-          mapel: teacher.mapel || "-",
-          statusKepegawaian: teacher.statusKepegawaian || "PNS",
-          tanggal,
-          jamMasuk: jamMasukRaw || "-",
-          jamPulang: "",
-          status,
-          telatMenit,
-          keterangan: keterangan || `Ditambahkan melalui editor rekap (${status})`,
-          createdAt: Date.now()
-        });
-        document.getElementById("recap-quick-add-box").classList.add("hidden");
-        showToast("Baris absensi baru berhasil ditambahkan ke rekap!", "success");
-      } catch (err) {
-        showToast("Gagal menambahkan baris absensi.", "error");
-      }
-    });
-
-          openConfirmDialog(
-            "Hapus Akun Guru / Pegawai",
-            "Data akun guru ini akan dihapus permanen dari sistem. Lanjutkan?",
-            async () => {
-              try {
-                await remove(userRefById(id));
-                showToast("Akun guru berhasil dihapus.", "success");
-              } catch (err) {
-                showToast("Gagal menghapus akun guru.", "error");
-              }
+            const res = await fetch(url, options);
+            if (res.status === 401 || res.status === 403) {
+                setDbStatus('locked');
+                throw new Error('PERMISSION_DENIED');
             }
-          );
-        };
-      });
-    }
+            if (!res.ok) {
+                setDbStatus('error');
+                throw new Error(`HTTP_${res.status}`);
+            }
+            setDbStatus('online');
+            return await res.json();
+        }
+
+        function setDbStatus(status) {
+            state.dbStatus = status;
+            document.querySelectorAll('.db-dot').forEach(dot => {
+                dot.className = 'db-dot w-2.5 h-2.5 rounded-full ' + (
+                    status === 'online' ? 'bg-emerald-400' :
+                    status === 'locked' ? 'bg-red-500 animate-pulse' : 'bg-amber-500 animate-pulse'
+                );
+            });
+            document.querySelectorAll('.db-label').forEach(lbl => {
+                lbl.textContent =
+                    status === 'online' ? 'Online RTDB' :
+                    status === 'locked' ? 'Rules Terkunci (401)' : 'Koneksi Bermasalah';
+            });
+        }
+
+        function handleStatusClick() {
+            if (state.dbStatus === 'locked') {
+                openRulesModal();
+            } else {
+                syncAllData(true);
+            }
+        }
+
+        function openRulesModal() {
+            document.getElementById('rules-modal').classList.remove('hidden');
+            document.getElementById('rules-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeRulesModal() {
+            document.getElementById('rules-modal').classList.add('hidden');
+            document.getElementById('rules-modal').classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 2. UTILITAS: WAKTU WIB, STORAGE, TOAST, CONFIRM, ESCAPE HTML
+        // =========================================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+        function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+        function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch {} }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCurrentTimeStr() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const p = dateStr.split('-');
+            if (p.length !== 3) return dateStr;
+            return `${parseInt(p[2])} ${months[parseInt(p[1]) - 1]} ${p[0]}`;
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')} WIB`;
+            const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            document.querySelectorAll('.live-clock').forEach(el => el.textContent = timeStr);
+            document.querySelectorAll('.live-date').forEach(el => el.textContent = dateStr);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-madrasah-800 border-emerald-600' : type === 'error' ? 'bg-red-600 border-red-500' : 'bg-amber-600 border-amber-500';
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'alert-circle';
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3 text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => toast.classList.remove('translate-x-full', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const okBtn = document.getElementById('confirm-ok');
+            const cancelBtn = document.getElementById('confirm-cancel');
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => { cleanup(); onConfirm(); };
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Hadir': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Terlambat': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Izin': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Sakit': 'bg-purple-100 text-purple-800 border-purple-200',
+                'Alpha': 'bg-red-100 text-red-800 border-red-200',
+                'Belum Absen': 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${map[status] || map['Belum Absen']}">${escapeHtml(status)}</span>`;
+        }
+
+        function getDeviceInfo() {
+            const ua = navigator.userAgent;
+            if (/Android/i.test(ua)) return 'Android';
+            if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+            if (/Windows/i.test(ua)) return 'Windows PC';
+            if (/Mac/i.test(ua)) return 'Mac';
+            return 'Perangkat Web';
+        }
+
+        function getOptionalGPS() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) return resolve('');
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
+                    () => resolve(''),
+                    { timeout: 3000, maximumAge: 60000 }
+                );
+            });
+        }
+
+        // =========================================================================
+        // 3. INISIALISASI, AUTO-SEEDING & SINKRONISASI DATA RTDB
+        // =========================================================================
+        async function initApp() {
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+            await syncAllData(false);
+            restoreSession();
+            document.getElementById('loading-overlay').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        async function syncAllData(showNotif = false) {
+            const syncIcon = document.getElementById('sync-icon');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+
+            try {
+                // 1. Cek & Ambil Users
+                let usersObj = await rtdbRequest('users', 'GET');
+                if (!usersObj) {
+                    // Auto-seeding data default jika /users.json masih kosong
+                    const defaultUsers = {
+                        admin_default: {
+                            username: "admin",
+                            password: "admin123",
+                            nama: "Administrator MIN 17",
+                            nip: "198001012005011001",
+                            jabatan: "Operator / Admin",
+                            role: "admin"
+                        },
+                        guru_default: {
+                            username: "guru1",
+                            password: "guru123",
+                            nama: "Ahmad Fauzi, S.Pd.I",
+                            nip: "198805122015031002",
+                            jabatan: "Guru Kelas",
+                            role: "guru"
+                        }
+                    };
+                    await rtdbRequest('users', 'PUT', defaultUsers);
+                    usersObj = defaultUsers;
+                }
+                state.users = Object.entries(usersObj).map(([id, val]) => ({ id, ...val }));
+                state.users.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+
+                // 2. Cek & Ambil Settings
+                let settingsObj = await rtdbRequest('settings', 'GET');
+                if (!settingsObj) {
+                    await rtdbRequest('settings', 'PUT', state.settings);
+                } else {
+                    state.settings = { ...state.settings, ...settingsObj };
+                }
+
+                // 3. Ambil Attendance
+                const attObj = await rtdbRequest('attendance', 'GET');
+                state.attendance = attObj ? Object.entries(attObj).map(([id, val]) => ({ id, ...val })) : [];
+                state.attendance.sort((a, b) => {
+                    if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+                    return (b.checkIn || '').localeCompare(a.checkIn || '');
+                });
+
+                // 4. Ambil Announcements
+                const annObj = await rtdbRequest('announcements', 'GET');
+                state.announcements = annObj ? Object.entries(annObj).map(([id, val]) => ({ id, ...val })) : [];
+                state.announcements.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+                // Verifikasi sesi user aktif jika sedang login
+                if (state.currentUser) {
+                    const freshMe = state.users.find(u => u.id === state.currentUser.id);
+                    if (!freshMe) {
+                        handleLogout('Akun Anda telah dihapus oleh Administrator.');
+                        return;
+                    }
+                    state.currentUser = freshMe;
+                    updateHeaderUserInfo();
+                }
+
+                applySettingsToUI();
+                renderAllViews();
+                if (showNotif) showToast('Data berhasil disinkronkan dari Firebase RTDB.');
+            } catch (err) {
+                console.error('RTDB Sync Error:', err);
+                if (err.message === 'PERMISSION_DENIED') {
+                    openRulesModal();
+                } else if (showNotif) {
+                    showToast('Gagal menyinkronkan data. Periksa koneksi internet.', 'error');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // =========================================================================
+        // 4. AUTENTIKASI & SESI LOGIN
+        // =========================================================================
+        function restoreSession() {
+            const savedUid = safeStorageGet('min17_rtdb_uid');
+            if (savedUid) {
+                const found = state.users.find(u => u.id === savedUid);
+                if (found) {
+                    loginSuccess(found, false);
+                    return;
+                }
+            }
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('app-view').classList.add('hidden');
+        }
+
+        document.getElementById('toggle-login-pwd').addEventListener('click', () => {
+            const inp = document.getElementById('login-password');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (state.dbStatus === 'locked') {
+                openRulesModal();
+                return;
+            }
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Memverifikasi...</span>';
+
+            try {
+                // Pastikan data user terbaru sebelum verifikasi
+                if (!state.users.length) await syncAllData(false);
+                const user = state.users.find(u => (u.username || '').toLowerCase() === username && u.password === password);
+                if (user) {
+                    loginSuccess(user, true);
+                } else {
+                    showToast('Username atau kata sandi salah!', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Sistem</span>';
+                lucide.createIcons();
+            }
+        });
+
+        function loginSuccess(user, showNotif = true) {
+            state.currentUser = user;
+            safeStorageSet('min17_rtdb_uid', user.id);
+
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+
+            updateHeaderUserInfo();
+            buildNavigationTabs();
+
+            if (user.role === 'admin') {
+                document.getElementById('admin-panels').classList.remove('hidden');
+                document.getElementById('user-panels').classList.add('hidden');
+                switchTab('tab-admin-dashboard');
+            } else {
+                document.getElementById('admin-panels').classList.add('hidden');
+                document.getElementById('user-panels').classList.remove('hidden');
+                document.getElementById('user-history-month').value = getTodayStr().slice(0, 7);
+                switchTab('tab-user-dashboard');
+            }
+
+            applySettingsToUI();
+            renderAllViews();
+            if (showNotif) showToast(`Selamat datang, ${user.nama}!`);
+        }
+
+        function handleLogout(reason = '') {
+            state.currentUser = null;
+            safeStorageRemove('min17_rtdb_uid');
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            if (reason) showToast(reason, 'warning');
+            else showToast('Anda telah keluar dari sistem.');
+            lucide.createIcons();
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            showConfirm('Keluar dari Sistem', 'Apakah Anda yakin ingin keluar dari akun ini?', () => handleLogout());
+        });
+
+        function updateHeaderUserInfo() {
+            if (!state.currentUser) return;
+            document.getElementById('nav-user-name').textContent = state.currentUser.nama;
+            document.getElementById('nav-user-role').textContent = state.currentUser.role === 'admin' ? 'Administrator' : (state.currentUser.jabatan || 'Guru');
+        }
+
+        // =========================================================================
+        // 5. NAVIGASI TAB
+        // =========================================================================
+        function buildNavigationTabs() {
+            const nav = document.getElementById('nav-tabs');
+            const tabs = state.currentUser.role === 'admin' ? [
+                { id: 'tab-admin-dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                { id: 'tab-admin-attendance', label: 'Data Absensi', icon: 'clipboard-list' },
+                { id: 'tab-admin-users', label: 'Pengguna & Guru', icon: 'users' },
+                { id: 'tab-admin-announcements', label: 'Pengumuman', icon: 'megaphone' },
+                { id: 'tab-admin-settings', label: 'Pengaturan', icon: 'settings' }
+            ] : [
+                { id: 'tab-user-dashboard', label: 'Absensi Hari Ini', icon: 'fingerprint' },
+                { id: 'tab-user-history', label: 'Riwayat Saya', icon: 'history' },
+                { id: 'tab-user-profile', label: 'Profil Saya', icon: 'user-circle' }
+            ];
+
+            nav.innerHTML = tabs.map(t => `
+                <button data-tab="${t.id}" onclick="switchTab('${t.id}')"
+                    class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                    <span>${t.label}</span>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-tab-content, .user-tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-madrasah-800', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    btn.classList.remove('bg-madrasah-800', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            if (tabId === 'tab-admin-settings') populateAdminSettingsForm();
+            if (tabId === 'tab-user-profile') populateUserProfileView();
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. RENDER SEMUA TAMPILAN
+        // =========================================================================
+        function applySettingsToUI() {
+            const s = state.settings;
+            document.getElementById('header-school-name').textContent = s.namaSekolah;
+            document.getElementById('footer-school-name').textContent = s.namaSekolah;
+            document.getElementById('dash-jam-masuk').textContent = s.jamMasuk;
+            document.getElementById('dash-jam-pulang').textContent = s.jamPulang;
+            document.getElementById('user-jam-masuk-info').textContent = s.jamMasuk;
+
+            document.getElementById('print-school-name').textContent = s.namaSekolah;
+            document.getElementById('print-school-address').textContent = s.alamat || 'Aceh Barat, Provinsi Aceh';
+            document.getElementById('print-headmaster-name').textContent = s.kepalaMadrasah || '-';
+            document.getElementById('print-headmaster-nip').textContent = s.nipKepala || '-';
+        }
+
+        function renderAllViews() {
+            if (!state.currentUser) return;
+            if (state.currentUser.role === 'admin') {
+                renderAdminDashboard();
+                renderAdminAttendanceTable();
+                renderAdminUsersTable();
+                renderAdminAnnouncements();
+            } else {
+                renderUserDashboard();
+                renderUserHistory();
+            }
+            lucide.createIcons();
+        }
+
+        // --- RENDER ADMIN DASHBOARD ---
+        function renderAdminDashboard() {
+            const today = getTodayStr();
+            const teachers = state.users.filter(u => u.role === 'guru');
+            const todayAtts = state.attendance.filter(a => a.date === today);
+
+            let hadir = 0, terlambat = 0, izin = 0, belum = 0;
+            const rows = teachers.map(t => {
+                const att = todayAtts.find(a => a.userId === t.id);
+                let status = 'Belum Absen';
+                if (att) {
+                    status = att.status;
+                    if (status === 'Hadir') hadir++;
+                    else if (status === 'Terlambat') terlambat++;
+                    else if (['Izin', 'Sakit'].includes(status)) izin++;
+                } else {
+                    belum++;
+                }
+                const locInfo = att?.gps ? `<span class="block text-[10px] text-emerald-600 font-mono">GPS: ${escapeHtml(att.gps)}</span>` : '';
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-800">${escapeHtml(t.nama)}</p>
+                            <p class="text-xs text-slate-400">NIP. ${escapeHtml(t.nip || '-')}</p>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(t.jabatan || '-')}</td>
+                        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(att?.checkIn || '-')}</td>
+                        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(att?.checkOut || '-')}</td>
+                        <td class="py-3 px-4">${getStatusBadge(status)}</td>
+                        <td class="py-3 px-4 text-slate-500 text-xs">${escapeHtml(att?.notes || '-')}${locInfo}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('stat-total-guru').textContent = teachers.length;
+            document.getElementById('stat-hadir').textContent = hadir;
+            document.getElementById('stat-terlambat').textContent = terlambat;
+            document.getElementById('stat-izin').textContent = izin;
+            document.getElementById('stat-belum').textContent = belum;
+            document.getElementById('today-monitor-tbody').innerHTML = rows.length ? rows.join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data guru terdaftar.</td></tr>`;
+        }
+
+        // --- RENDER ADMIN ATTENDANCE TABLE ---
+        function getFilteredAttendance() {
+            const search = document.getElementById('filter-search').value.trim().toLowerCase();
+            const fDate = document.getElementById('filter-date').value;
+            const fMonth = document.getElementById('filter-month').value;
+            const fStatus = document.getElementById('filter-status').value;
+
+            return state.attendance.filter(a => {
+                const matchSearch = !search || (a.userName || '').toLowerCase().includes(search);
+                const matchDate = !fDate || a.date === fDate;
+                const matchMonth = !fMonth || (a.date || '').startsWith(fMonth);
+                const matchStatus = !fStatus || a.status === fStatus;
+                return matchSearch && matchDate && matchMonth && matchStatus;
+            });
+        }
+
+        function renderAdminAttendanceTable() {
+            const filtered = getFilteredAttendance();
+            const tbody = document.getElementById('admin-attendance-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data absensi yang sesuai filter.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(a => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 whitespace-nowrap text-slate-700 font-medium">${formatIndoDate(a.date)}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(a.userName || 'Guru')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkIn || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkOut || '-')}</td>
+                    <td class="py-3 px-4">${getStatusBadge(a.status)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(a.notes || '-')}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                        <button onclick="openAttendanceModal('${a.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="deleteAttendance('${a.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition ml-1" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        ['filter-search', 'filter-date', 'filter-month', 'filter-status'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderAdminAttendanceTable);
+        });
+
+        function resetAttendanceFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-month').value = '';
+            document.getElementById('filter-status').value = '';
+            renderAdminAttendanceTable();
+        }
+
+        // --- RENDER ADMIN USERS TABLE ---
+        function renderAdminUsersTable() {
+            const q = document.getElementById('user-search-input').value.trim().toLowerCase();
+            const list = state.users.filter(u =>
+                !q || (u.nama || '').toLowerCase().includes(q) || (u.nip || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q)
+            );
+            const tbody = document.getElementById('admin-users-tbody');
+            tbody.innerHTML = list.length ? list.map(u => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(u.nama)}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(u.nip || '-')}</td>
+                    <td class="py-3 px-4 text-slate-600">${escapeHtml(u.jabatan || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-madrasah-800 font-semibold">${escapeHtml(u.username)}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${u.role === 'admin' ? 'Admin' : 'Guru'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="openUserModal('${u.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit / Ubah Sandi"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="deleteUser('${u.id}', '${escapeHtml(u.nama).replace(/'/g, "\\'")}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition ml-1" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Pengguna tidak ditemukan.</td></tr>`;
+            lucide.createIcons();
+        }
+        document.getElementById('user-search-input').addEventListener('input', renderAdminUsersTable);
+
+        // --- RENDER ADMIN ANNOUNCEMENTS ---
+        function renderAdminAnnouncements() {
+            const container = document.getElementById('admin-announcements-list');
+            if (!state.announcements.length) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada pengumuman. Klik "Buat Pengumuman" untuk menambahkan.</div>`;
+                return;
+            }
+            container.innerHTML = state.announcements.map(ann => `
+                <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-slate-800 text-base">${escapeHtml(ann.title)}</h4>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openAnnouncementModal('${ann.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button onclick="deleteAnnouncement('${ann.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-2 whitespace-pre-line">${escapeHtml(ann.content)}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">Dipublikasikan: ${formatIndoDate((ann.createdAt || '').slice(0, 10))}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. CRUD ADMIN: PENGGUNA, ABSENSI, PENGUMUMAN, PENGATURAN
+        // =========================================================================
+        function openUserModal(userId = null) {
+            const modal = document.getElementById('user-modal');
+            document.getElementById('user-modal-form').reset();
+            document.getElementById('um-id').value = '';
+
+            if (userId) {
+                const u = state.users.find(x => x.id === userId);
+                if (!u) return;
+                document.getElementById('user-modal-title').textContent = 'Edit Data Pengguna';
+                document.getElementById('um-id').value = u.id;
+                document.getElementById('um-nama').value = u.nama || '';
+                document.getElementById('um-nip').value = u.nip || '';
+                document.getElementById('um-jabatan').value = u.jabatan || '';
+                document.getElementById('um-username').value = u.username || '';
+                document.getElementById('um-role').value = u.role || 'guru';
+                document.getElementById('um-password').value = u.password || '';
+                document.getElementById('um-password').required = true;
+                document.getElementById('um-pwd-hint').textContent = '(Bisa langsung diubah)';
+            } else {
+                document.getElementById('user-modal-title').textContent = 'Tambah Pengguna Baru';
+                document.getElementById('um-password').required = true;
+                document.getElementById('um-pwd-hint').textContent = '* (Wajib diisi)';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+            document.getElementById('user-modal').classList.remove('flex');
+        }
+
+        document.getElementById('user-modal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('um-id').value;
+            const nama = document.getElementById('um-nama').value.trim();
+            const nip = document.getElementById('um-nip').value.trim();
+            const jabatan = document.getElementById('um-jabatan').value.trim();
+            const username = document.getElementById('um-username').value.trim().toLowerCase();
+            const role = document.getElementById('um-role').value;
+            const password = document.getElementById('um-password').value;
+
+            if (state.users.find(u => (u.username || '').toLowerCase() === username && u.id !== id)) {
+                showToast('Username sudah digunakan oleh pengguna lain!', 'error');
+                return;
+            }
+
+            const payload = { nama, nip, jabatan, username, role, password };
+            try {
+                if (id) {
+                    await rtdbRequest(`users/${id}`, 'PATCH', payload);
+                    showToast('Data pengguna berhasil diperbarui.');
+                } else {
+                    await rtdbRequest('users', 'POST', payload);
+                    showToast('Pengguna baru berhasil ditambahkan.');
+                }
+                closeUserModal();
+                await syncAllData(false);
+            } catch (err) {
+                showToast('Gagal menyimpan data pengguna.', 'error');
+            }
+        });
+
+        function deleteUser(id, nama) {
+            const target = state.users.find(u => u.id === id);
+            const adminCount = state.users.filter(u => u.role === 'admin').length;
+            if (target?.role === 'admin' && adminCount <= 1) {
+                showToast('Tidak dapat menghapus satu-satunya Admin terakhir!', 'error');
+                return;
+            }
+            if (id === state.currentUser.id) {
+                showToast('Anda tidak dapat menghapus akun yang sedang digunakan.', 'error');
+                return;
+            }
+            showConfirm('Hapus Pengguna', `Apakah Anda yakin ingin menghapus akun "${nama}"?`, async () => {
+                try {
+                    await rtdbRequest(`users/${id}`, 'DELETE');
+                    showToast('Pengguna berhasil dihapus.');
+                    await syncAllData(false);
+                } catch {
+                    showToast('Gagal menghapus pengguna.', 'error');
+                }
+            });
+        }
+
+        // --- CRUD ABSENSI ---
+        function openAttendanceModal(attId = null) {
+            const modal = document.getElementById('attendance-modal');
+            document.getElementById('attendance-modal-form').reset();
+            document.getElementById('am-id').value = '';
+
+            const select = document.getElementById('am-user');
+            select.innerHTML = state.users.filter(u => u.role === 'guru').map(u =>
+                `<option value="${u.id}">${escapeHtml(u.nama)} (${escapeHtml(u.username)})</option>`
+            ).join('');
+
+            if (attId) {
+                const a = state.attendance.find(x => x.id === attId);
+                if (!a) return;
+                document.getElementById('att-modal-title').textContent = 'Edit Data Absensi';
+                document.getElementById('am-id').value = a.id;
+                select.value = a.userId;
+                document.getElementById('am-date').value = a.date || getTodayStr();
+                document.getElementById('am-status').value = a.status || 'Hadir';
+                document.getElementById('am-in').value = a.checkIn || '';
+                document.getElementById('am-out').value = a.checkOut || '';
+                document.getElementById('am-notes').value = a.notes || '';
+            } else {
+                document.getElementById('att-modal-title').textContent = 'Tambah Absensi Manual';
+                document.getElementById('am-date').value = getTodayStr();
+                document.getElementById('am-in').value = state.settings.jamMasuk;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeAttendanceModal() {
+            document.getElementById('attendance-modal').classList.add('hidden');
+            document.getElementById('attendance-modal').classList.remove('flex');
+        }
+
+        document.getElementById('attendance-modal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('am-id').value;
+            const userId = document.getElementById('am-user').value;
+            const userObj = state.users.find(u => u.id === userId);
+            const payload = {
+                userId,
+                userName: userObj ? userObj.nama : 'Guru',
+                date: document.getElementById('am-date').value,
+                status: document.getElementById('am-status').value,
+                checkIn: document.getElementById('am-in').value,
+                checkOut: document.getElementById('am-out').value,
+                notes: document.getElementById('am-notes').value.trim()
+            };
+            try {
+                if (id) {
+                    await rtdbRequest(`attendance/${id}`, 'PATCH', payload);
+                    showToast('Data absensi berhasil diperbarui.');
+                } else {
+                    await rtdbRequest('attendance', 'POST', payload);
+                    showToast('Data absensi berhasil ditambahkan.');
+                }
+                closeAttendanceModal();
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan data absensi.', 'error');
+            }
+        });
+
+        function deleteAttendance(id) {
+            showConfirm('Hapus Absensi', 'Apakah Anda yakin ingin menghapus data absensi ini?', async () => {
+                try {
+                    await rtdbRequest(`attendance/${id}`, 'DELETE');
+                    showToast('Data absensi berhasil dihapus.');
+                    await syncAllData(false);
+                } catch {
+                    showToast('Gagal menghapus data absensi.', 'error');
+                }
+            });
+        }
+
+        // --- CRUD PENGUMUMAN ---
+        function openAnnouncementModal(annId = null) {
+            const modal = document.getElementById('announcement-modal');
+            document.getElementById('announcement-modal-form').reset();
+            document.getElementById('ann-id').value = '';
+            if (annId) {
+                const a = state.announcements.find(x => x.id === annId);
+                if (!a) return;
+                document.getElementById('ann-modal-title').textContent = 'Edit Pengumuman';
+                document.getElementById('ann-id').value = a.id;
+                document.getElementById('ann-title').value = a.title || '';
+                document.getElementById('ann-content').value = a.content || '';
+            } else {
+                document.getElementById('ann-modal-title').textContent = 'Buat Pengumuman Baru';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeAnnouncementModal() {
+            document.getElementById('announcement-modal').classList.add('hidden');
+            document.getElementById('announcement-modal').classList.remove('flex');
+        }
+
+        document.getElementById('announcement-modal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('ann-id').value;
+            const payload = {
+                title: document.getElementById('ann-title').value.trim(),
+                content: document.getElementById('ann-content').value.trim(),
+                createdAt: new Date().toISOString()
+            };
+            try {
+                if (id) {
+                    await rtdbRequest(`announcements/${id}`, 'PATCH', payload);
+                    showToast('Pengumuman berhasil diperbarui.');
+                } else {
+                    await rtdbRequest('announcements', 'POST', payload);
+                    showToast('Pengumuman berhasil diterbitkan.');
+                }
+                closeAnnouncementModal();
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan pengumuman.', 'error');
+            }
+        });
+
+        function deleteAnnouncement(id) {
+            showConfirm('Hapus Pengumuman', 'Apakah Anda yakin ingin menghapus pengumuman ini?', async () => {
+                try {
+                    await rtdbRequest(`announcements/${id}`, 'DELETE');
+                    showToast('Pengumuman berhasil dihapus.');
+                    await syncAllData(false);
+                } catch {
+                    showToast('Gagal menghapus pengumuman.', 'error');
+                }
+            });
+        }
+
+        // --- EXPORT CSV & PRINT ---
+        function exportAttendanceCSV() {
+            const data = getFilteredAttendance();
+            if (!data.length) { showToast('Tidak ada data untuk diexport.', 'warning'); return; }
+            const headers = ['Tanggal', 'Nama Guru', 'Jam Masuk', 'Jam Pulang', 'Status', 'Keterangan'];
+            const rows = data.map(a => [
+                a.date || '',
+                `"${(a.userName || '').replace(/"/g, '""')}"`,
+                a.checkIn || '-',
+                a.checkOut || '-',
+                a.status || '',
+                `"${(a.notes || '').replace(/"/g, '""')}"`
+            ]);
+            const csv = "\uFEFF" + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Absensi_MIN17_AcehBarat_${getTodayStr()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh.');
+        }
+
+        function printAttendanceReport() {
+            const fDate = document.getElementById('filter-date').value;
+            const fMonth = document.getElementById('filter-month').value;
+            let period = 'Semua Data';
+            if (fDate) period = `Tanggal ${formatIndoDate(fDate)}`;
+            else if (fMonth) period = `Bulan ${fMonth}`;
+            document.getElementById('print-period-label').textContent = `Periode: ${period}`;
+            document.getElementById('print-today-date').textContent = formatIndoDate(getTodayStr());
+            window.print();
+        }
+
+        // --- PENGATURAN SISTEM & AKUN ADMIN ---
+        function populateAdminSettingsForm() {
+            const s = state.settings;
+            document.getElementById('set-jam-masuk').value = s.jamMasuk || '07:30';
+            document.getElementById('set-jam-pulang').value = s.jamPulang || '14:00';
+            document.getElementById('set-school-name').value = s.namaSekolah || 'MIN 17 Aceh Barat';
+            document.getElementById('set-school-address').value = s.alamat || '';
+            document.getElementById('set-headmaster-name').value = s.kepalaMadrasah || '';
+            document.getElementById('set-headmaster-nip').value = s.nipKepala || '';
+
+            document.getElementById('admin-prof-name').value = state.currentUser.nama || '';
+            document.getElementById('admin-prof-username').value = state.currentUser.username || '';
+            document.getElementById('admin-prof-password').value = '';
+        }
+
+        document.getElementById('system-settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                jamMasuk: document.getElementById('set-jam-masuk').value,
+                jamPulang: document.getElementById('set-jam-pulang').value,
+                namaSekolah: document.getElementById('set-school-name').value.trim(),
+                alamat: document.getElementById('set-school-address').value.trim(),
+                kepalaMadrasah: document.getElementById('set-headmaster-name').value.trim(),
+                nipKepala: document.getElementById('set-headmaster-nip').value.trim()
+            };
+            try {
+                await rtdbRequest('settings', 'PUT', payload);
+                showToast('Pengaturan sistem berhasil disimpan.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan pengaturan.', 'error');
+            }
+        });
+
+        document.getElementById('admin-profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nama = document.getElementById('admin-prof-name').value.trim();
+            const username = document.getElementById('admin-prof-username').value.trim().toLowerCase();
+            const password = document.getElementById('admin-prof-password').value;
+
+            if (state.users.find(u => (u.username || '').toLowerCase() === username && u.id !== state.currentUser.id)) {
+                showToast('Username sudah dipakai akun lain.', 'error');
+                return;
+            }
+            const payload = { nama, username };
+            if (password) payload.password = password;
+            try {
+                await rtdbRequest(`users/${state.currentUser.id}`, 'PATCH', payload);
+                document.getElementById('admin-prof-password').value = '';
+                showToast('Akun Admin berhasil diperbarui.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal memperbarui akun admin.', 'error');
+            }
+        });
+
+        // =========================================================================
+        // 8. FITUR USER / GURU
+        // =========================================================================
+        function getUserTodayAttendance() {
+            const today = getTodayStr();
+            return state.attendance.find(a => a.userId === state.currentUser.id && a.date === today);
+        }
+
+        function renderUserDashboard() {
+            const u = state.currentUser;
+            document.getElementById('user-welcome-name').textContent = u.nama;
+            document.getElementById('user-welcome-info').textContent = `NIP. ${u.nip || '-'} • ${u.jabatan || 'Guru'}`;
+
+            // Pengumuman terbaru
+            const annContainer = document.getElementById('user-announcements-container');
+            if (state.announcements.length) {
+                annContainer.classList.remove('hidden');
+                annContainer.innerHTML = state.announcements.slice(0, 2).map(ann => `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="megaphone" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-sm">
+                            <h4 class="font-bold text-amber-900">${escapeHtml(ann.title)}</h4>
+                            <p class="text-amber-800/90 text-xs mt-0.5 whitespace-pre-line">${escapeHtml(ann.content)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                annContainer.classList.add('hidden');
+            }
+
+            const todayAtt = getUserTodayAttendance();
+            const btnIn = document.getElementById('btn-check-in');
+            const btnOut = document.getElementById('btn-check-out');
+            const btnLeave = document.getElementById('btn-submit-leave');
+
+            if (!todayAtt) {
+                document.getElementById('user-today-status-text').innerHTML = 'Belum Melakukan Absensi';
+                document.getElementById('user-today-in').textContent = '--:--';
+                document.getElementById('user-today-out').textContent = '--:--';
+                btnIn.disabled = false;
+                btnOut.disabled = true;
+                btnLeave.disabled = false;
+            } else {
+                document.getElementById('user-today-status-text').innerHTML = `${escapeHtml(todayAtt.status)} ${todayAtt.notes ? `<span class="text-xs font-normal text-emerald-200">(${escapeHtml(todayAtt.notes)})</span>` : ''}`;
+                document.getElementById('user-today-in').textContent = todayAtt.checkIn || '--:--';
+                document.getElementById('user-today-out').textContent = todayAtt.checkOut || '--:--';
+                btnIn.disabled = true;
+                btnLeave.disabled = true;
+                const isPresent = ['Hadir', 'Terlambat'].includes(todayAtt.status);
+                btnOut.disabled = !(isPresent && !todayAtt.checkOut);
+            }
+        }
+
+        async function handleUserCheckIn() {
+            if (getUserTodayAttendance()) { showToast('Anda sudah melakukan absensi hari ini.', 'warning'); return; }
+            const btn = document.getElementById('btn-check-in');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Mencatat Absensi...</span>';
+
+            try {
+                const nowTime = getCurrentTimeStr();
+                const jamMasukLimit = state.settings.jamMasuk || '07:30';
+                const status = nowTime > jamMasukLimit ? 'Terlambat' : 'Hadir';
+                const gps = await getOptionalGPS();
+                const device = getDeviceInfo();
+
+                await rtdbRequest('attendance', 'POST', {
+                    userId: state.currentUser.id,
+                    userName: state.currentUser.nama,
+                    date: getTodayStr(),
+                    checkIn: nowTime,
+                    checkOut: '',
+                    status,
+                    gps,
+                    device,
+                    notes: `${status === 'Terlambat' ? `Lewat batas ${jamMasukLimit}` : 'Tepat waktu'} (${device})`
+                });
+                showToast(`Absen Masuk berhasil (${nowTime} WIB) - ${status}`);
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan absen masuk.', 'error');
+                btn.disabled = false;
+            } finally {
+                btn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i><span>ABSEN MASUK</span>';
+                lucide.createIcons();
+            }
+        }
+
+        async function handleUserCheckOut() {
+            const todayAtt = getUserTodayAttendance();
+            if (!todayAtt || todayAtt.checkOut) { showToast('Tidak dapat melakukan absen pulang.', 'warning'); return; }
+            const nowTime = getCurrentTimeStr();
+            try {
+                await rtdbRequest(`attendance/${todayAtt.id}`, 'PATCH', { checkOut: nowTime });
+                showToast(`Absen Pulang berhasil (${nowTime} WIB).`);
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan absen pulang.', 'error');
+            }
+        }
+
+        document.getElementById('user-leave-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (getUserTodayAttendance()) { showToast('Anda sudah memiliki catatan absensi hari ini.', 'warning'); return; }
+            const status = document.getElementById('leave-status').value;
+            const notes = document.getElementById('leave-notes').value.trim();
+            try {
+                await rtdbRequest('attendance', 'POST', {
+                    userId: state.currentUser.id,
+                    userName: state.currentUser.nama,
+                    date: getTodayStr(),
+                    checkIn: '',
+                    checkOut: '',
+                    status,
+                    notes
+                });
+                document.getElementById('user-leave-form').reset();
+                showToast(`Pengajuan ${status} berhasil dikirim.`);
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal mengirim pengajuan.', 'error');
+            }
+        });
+
+        function renderUserHistory() {
+            const monthFilter = document.getElementById('user-history-month').value;
+            const myAtts = state.attendance.filter(a => a.userId === state.currentUser.id && (!monthFilter || (a.date || '').startsWith(monthFilter)));
+            let h = 0, t = 0, i = 0, s = 0;
+            myAtts.forEach(a => {
+                if (a.status === 'Hadir') h++;
+                else if (a.status === 'Terlambat') t++;
+                else if (a.status === 'Izin') i++;
+                else if (a.status === 'Sakit') s++;
+            });
+            document.getElementById('u-stat-hadir').textContent = h;
+            document.getElementById('u-stat-terlambat').textContent = t;
+            document.getElementById('u-stat-izin').textContent = i;
+            document.getElementById('u-stat-sakit').textContent = s;
+
+            const tbody = document.getElementById('user-history-tbody');
+            tbody.innerHTML = myAtts.length ? myAtts.map(a => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 font-medium text-slate-700">${formatIndoDate(a.date)}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkIn || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkOut || '-')}</td>
+                    <td class="py-3 px-4">${getStatusBadge(a.status)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(a.notes || '-')}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada riwayat absensi pada periode ini.</td></tr>`;
+        }
+        document.getElementById('user-history-month').addEventListener('change', renderUserHistory);
+
+        function populateUserProfileView() {
+            const u = state.currentUser;
+            document.getElementById('prof-view-nama').textContent = u.nama || '-';
+            document.getElementById('prof-view-nip').textContent = u.nip || '-';
+            document.getElementById('prof-view-jabatan').textContent = u.jabatan || '-';
+            document.getElementById('prof-view-username').textContent = u.username || '-';
+            document.getElementById('user-password-form').reset();
+        }
+
+        document.getElementById('user-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldPwd = document.getElementById('u-old-password').value;
+            const newPwd = document.getElementById('u-new-password').value;
+            if (oldPwd !== state.currentUser.password) {
+                showToast('Kata sandi lama tidak sesuai!', 'error');
+                return;
+            }
+            try {
+                await rtdbRequest(`users/${state.currentUser.id}`, 'PATCH', { password: newPwd });
+                document.getElementById('user-password-form').reset();
+                showToast('Kata sandi Anda berhasil diubah.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal mengubah kata sandi.', 'error');
+            }
+        });
+
+        // Mulai Aplikasi
+        window.onload = initApp;
+    </script>
+</body>
+</html>
