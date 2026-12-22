@@ -53,6 +53,22 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+        /* Latar Belakang Halaman Login + Overlay & Fallback Gradient */
+        .login-bg-container {
+            background-image:
+                linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.72)),
+                url('./background.jpg'),
+                linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #0f172a 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        .glass-card {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
         /* Print Styles untuk Laporan Resmi */
         @media print {
             body * { visibility: hidden; }
@@ -146,35 +162,45 @@
     <!-- ========================================== -->
     <!-- VIEW 1: HALAMAN LOGIN                      -->
     <!-- ========================================== -->
-    <div id="login-view" class="hidden min-h-screen flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-madrasah-900 via-madrasah-800 to-emerald-950 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-72 h-72 bg-gold-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
-        <div class="absolute bottom-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
-
+    <div id="login-view" class="hidden min-h-screen flex-1 flex items-center justify-center p-4 login-bg-container relative overflow-hidden">
         <!-- Indikator Status Koneksi Pojok Kanan Atas (Login) -->
         <div class="fixed top-4 right-4 z-20">
-            <button onclick="handleStatusClick()" class="db-status-badge flex items-center gap-2 bg-white/95 backdrop-blur px-3.5 py-2 rounded-full shadow-lg text-xs font-semibold border border-slate-200 transition hover:scale-105">
+            <button onclick="handleStatusClick()" class="db-status-badge flex items-center gap-2 bg-white/90 glass-card px-3.5 py-2 rounded-full shadow-lg text-xs font-semibold border border-white/50 transition hover:scale-105">
                 <span class="db-dot w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
                 <span class="db-label text-slate-700">Memeriksa RTDB...</span>
             </button>
         </div>
 
-        <div class="w-full max-w-md z-10">
-            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+        <div class="w-full max-w-md z-10 my-8">
+            <div class="bg-white/85 glass-card rounded-3xl shadow-2xl overflow-hidden border border-white/40">
                 <!-- Header Madrasah -->
-                <div class="bg-madrasah-800 px-6 py-8 text-center text-white relative">
-                    <div class="w-16 h-16 bg-white/10 border-2 border-gold-500/80 rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg">
+                <div class="bg-madrasah-900/85 backdrop-blur-md px-6 py-7 text-center text-white relative border-b border-white/15">
+                    <div class="w-16 h-16 bg-white/15 border-2 border-gold-500/90 rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg">
                         <i data-lucide="book-open-check" class="w-8 h-8 text-gold-500"></i>
                     </div>
-                    <h1 class="text-xl font-extrabold tracking-tight">MIN 17 ACEH BARAT</h1>
+                    <h1 class="text-xl font-extrabold tracking-tight drop-shadow-xs">MIN 17 ACEH BARAT</h1>
                     <p class="text-emerald-200 text-xs font-medium mt-1">Sistem Absensi Guru Digital</p>
-                    <div class="mt-3 inline-flex items-center gap-2 bg-madrasah-900/60 px-3 py-1 rounded-full text-xs text-emerald-100 border border-emerald-700/50">
+                    <div class="mt-3 inline-flex items-center gap-2 bg-madrasah-900/70 px-3.5 py-1 rounded-full text-xs text-emerald-100 border border-emerald-600/50">
                         <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-500"></i>
                         <span class="live-clock font-mono font-semibold">--:--:-- WIB</span>
                     </div>
                 </div>
 
                 <!-- Form Login -->
-
+                <div class="p-6 sm:p-8">
+                    <!-- Info Akun Demo -->
+                    <div id="demo-info-box" class="mb-5 bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 relative">
+                        <button type="button" onclick="document.getElementById('demo-info-box').classList.add('hidden')" class="absolute top-2.5 right-2.5 text-amber-600 hover:text-amber-800 p-1" title="Tutup">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <p class="font-bold flex items-center gap-1.5 mb-1.5 text-amber-800">
+                            <i data-lucide="info" class="w-4 h-4 text-gold-600"></i> Akun Demo Awal:
+                        </p>
+                        <div class="space-y-1 text-amber-800/90">
+                            <p><span class="font-semibold">Admin:</span> user <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">admin</code> | sandi <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">admin123</code></p>
+                            <p><span class="font-semibold">Guru:</span> user <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">guru1</code> | sandi <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">guru123</code></p>
+                        </div>
+                    </div>
 
                     <form id="login-form" class="space-y-4">
                         <div>
@@ -324,7 +350,7 @@
                         <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex items-center gap-3.5">
                             <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>
                             <div>
-                                <p class="text-xs font-medium text-slate-500">Izin / Sakit</p>
+                                <p class="text-xs font-medium text-slate-500">Izin / Sakit / DL</p>
                                 <p id="stat-izin" class="text-2xl font-extrabold text-blue-600">0</p>
                             </div>
                         </div>
@@ -405,6 +431,7 @@
                                 <option value="Terlambat">Terlambat</option>
                                 <option value="Izin">Izin</option>
                                 <option value="Sakit">Sakit</option>
+                                <option value="Dinas Luar">Dinas Luar</option>
                                 <option value="Alpha">Alpha</option>
                             </select>
                         </div>
@@ -546,6 +573,21 @@
                                     <input type="text" id="set-headmaster-nip" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
                                 </div>
                             </div>
+                            <div class="pt-2 border-t border-slate-100">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Gambar Latar Halaman Login (Opsional)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="set-login-bg" placeholder="./background.jpg atau URL gambar" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
+                                    <label class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition shrink-0" title="Unggah Gambar">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span>Unggah</span>
+                                        <input type="file" id="set-login-bg-file" accept="image/*" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="resetLoginBgDefault()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl text-xs font-semibold transition shrink-0" title="Kembalikan ke ./background.jpg">
+                                        Reset
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1">Default: <code class="bg-slate-100 px-1 rounded">./background.jpg</code>. File unggahan akan otomatis dikompresi.</p>
+                            </div>
                             <button type="submit" class="w-full py-3 bg-madrasah-800 hover:bg-madrasah-700 text-white font-semibold rounded-xl text-sm transition shadow-sm">
                                 Simpan Pengaturan Sistem
                             </button>
@@ -642,19 +684,20 @@
                         </div>
                     </div>
 
-                    <!-- Form Pengajuan Izin / Sakit -->
+                    <!-- Form Pengajuan Izin / Sakit / Dinas Luar -->
                     <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
                         <h3 class="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
                             <i data-lucide="file-plus-2" class="w-5 h-5 text-madrasah-600"></i>
-                            Ajukan Izin / Sakit (Hari Ini)
+                            Ajukan Izin / Sakit / Dinas Luar (Hari Ini)
                         </h3>
-                        <p class="text-xs text-slate-500 mb-4">Gunakan form ini jika Anda berhalangan hadir hari ini.</p>
+                        <p class="text-xs text-slate-500 mb-4">Gunakan form ini jika Anda berhalangan hadir atau bertugas di luar hari ini.</p>
                         <form id="user-leave-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
                                 <select id="leave-status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-madrasah-600 focus:outline-none">
                                     <option value="Izin">Izin</option>
                                     <option value="Sakit">Sakit</option>
+                                    <option value="Dinas Luar">Dinas Luar</option>
                                 </select>
                             </div>
                             <div class="md:col-span-2">
@@ -694,7 +737,7 @@
                             <p id="u-stat-terlambat" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
-                            <p class="text-xs text-slate-500 font-medium">Izin</p>
+                            <p class="text-xs text-slate-500 font-medium">Izin / DL</p>
                             <p id="u-stat-izin" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
@@ -839,6 +882,7 @@
                             <option value="Terlambat">Terlambat</option>
                             <option value="Izin">Izin</option>
                             <option value="Sakit">Sakit</option>
+                            <option value="Dinas Luar">Dinas Luar</option>
                             <option value="Alpha">Alpha</option>
                         </select>
                     </div>
@@ -900,10 +944,12 @@
         // 1. KONFIGURASI FIREBASE REALTIME DATABASE (REST API)
         // =========================================================================
         const FIREBASE_DB_URL = "https://absen1-8385f-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const SESSION_KEY = "min17_absensi_user_id";
 
         let state = {
             dbStatus: 'connecting', // 'online' | 'locked' | 'error'
             currentUser: null,
+            activeTab: null,
             users: [],
             attendance: [],
             announcements: [],
@@ -913,44 +959,166 @@
                 kepalaMadrasah: "Kepala MIN 17 Aceh Barat",
                 nipKepala: "-",
                 jamMasuk: "07:30",
-                jamPulang: "14:00"
+                jamPulang: "14:00",
+                loginBg: "./background.jpg"
             }
         };
 
-        // Helper REST API Firebase RTDB
-        async function rtdbRequest(path, method = 'GET', body = null) {
-            const url = `${FIREBASE_DB_URL}/${path}.json`;
-            const options = {
-                method,
-                headers: { 'Content-Type': 'application/json' }
-            };
-            if (body !== null) options.body = JSON.stringify(body);
-
-            const res = await fetch(url, options);
-            if (res.status === 401 || res.status === 403) {
-                setDbStatus('locked');
-                throw new Error('PERMISSION_DENIED');
-            }
-            if (!res.ok) {
-                setDbStatus('error');
-                throw new Error(`HTTP_${res.status}`);
-            }
-            setDbStatus('online');
-            return await res.json();
+        // =========================================================================
+        // 2. UTILITAS WAKTU, KEAMANAN & UI
+        // =========================================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
-        function setDbStatus(status) {
-            state.dbStatus = status;
-            document.querySelectorAll('.db-dot').forEach(dot => {
-                dot.className = 'db-dot w-2.5 h-2.5 rounded-full ' + (
-                    status === 'online' ? 'bg-emerald-400' :
-                    status === 'locked' ? 'bg-red-500 animate-pulse' : 'bg-amber-500 animate-pulse'
-                );
+        function getWIBDateObj() {
+            const now = new Date();
+            const wibStr = now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' });
+            return new Date(wibStr);
+        }
+
+        function getTodayStr() {
+            const d = getWIBDateObj();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getCurrentMonthStr() {
+            return getTodayStr().slice(0, 7);
+        }
+
+        function getCurrentTimeHM() {
+            const d = getWIBDateObj();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function formatIndonesianDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return d.toLocaleDateString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
             });
-            document.querySelectorAll('.db-label').forEach(lbl => {
-                lbl.textContent =
-                    status === 'online' ? 'Online RTDB' :
-                    status === 'locked' ? 'Rules Terkunci (401)' : 'Koneksi Bermasalah';
+        }
+
+        function updateLiveClock() {
+            const d = getWIBDateObj();
+            const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} WIB`;
+            const dateStr = d.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            document.querySelectorAll('.live-clock').forEach(el => {
+                el.textContent = timeStr;
+            });
+            document.querySelectorAll('.live-date').forEach(el => {
+                el.textContent = dateStr;
+            });
+            const footerYear = document.getElementById('footer-year');
+            if (footerYear) footerYear.textContent = d.getFullYear();
+        }
+
+        function showLoading(show, text = 'Sinkronisasi Firebase RTDB MIN 17 Aceh Barat...') {
+            const overlay = document.getElementById('loading-overlay');
+            const txt = document.getElementById('loading-text');
+            if (txt) txt.textContent = text;
+            if (overlay) {
+                if (show) overlay.classList.remove('hidden');
+                else overlay.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                error: 'bg-red-600 text-white border-red-500',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const btnOk = document.getElementById('confirm-ok');
+                const btnCancel = document.getElementById('confirm-cancel');
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    btnOk.onclick = null;
+                    btnCancel.onclick = null;
+                    resolve(result);
+                };
+
+                btnOk.onclick = () => cleanup(true);
+                btnCancel.onclick = () => cleanup(false);
+            });
+        }
+
+        function openRulesModal() {
+            const modal = document.getElementById('rules-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRulesModal() {
+            const modal = document.getElementById('rules-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateDbStatusUI(status) {
+            state.dbStatus = status;
+            const badges = document.querySelectorAll('.db-status-badge');
+            badges.forEach(badge => {
+                const dot = badge.querySelector('.db-dot');
+                const label = badge.querySelector('.db-label');
+                if (!dot || !label) return;
+                dot.className = 'db-dot w-2.5 h-2.5 rounded-full';
+                if (status === 'online') {
+                    dot.classList.add('bg-emerald-500');
+                    label.textContent = 'Online RTDB';
+                } else if (status === 'locked') {
+                    dot.classList.add('bg-red-500', 'animate-pulse');
+                    label.textContent = 'Rules Terkunci (401)';
+                } else if (status === 'connecting') {
+                    dot.classList.add('bg-amber-500', 'animate-pulse');
+                    label.textContent = 'Menghubungkan...';
+                } else {
+                    dot.classList.add('bg-red-500');
+                    label.textContent = 'Offline / Error';
+                }
             });
         }
 
@@ -962,363 +1130,140 @@
             }
         }
 
-        function openRulesModal() {
-            document.getElementById('rules-modal').classList.remove('hidden');
-            document.getElementById('rules-modal').classList.add('flex');
-            lucide.createIcons();
-        }
-        function closeRulesModal() {
-            document.getElementById('rules-modal').classList.add('hidden');
-            document.getElementById('rules-modal').classList.remove('flex');
-        }
-
-        // =========================================================================
-        // 2. UTILITAS: WAKTU WIB, STORAGE, TOAST, CONFIRM, ESCAPE HTML
-        // =========================================================================
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-        }
-
-        function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-        function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
-        function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch {} }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function getCurrentTimeStr() {
-            const d = new Date();
-            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        }
-
-        function formatIndoDate(dateStr) {
-            if (!dateStr) return '-';
-            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-            const p = dateStr.split('-');
-            if (p.length !== 3) return dateStr;
-            return `${parseInt(p[2])} ${months[parseInt(p[1]) - 1]} ${p[0]}`;
-        }
-
-        function updateLiveClock() {
-            const now = new Date();
-            const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-            const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')} WIB`;
-            const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-            document.querySelectorAll('.live-clock').forEach(el => el.textContent = timeStr);
-            document.querySelectorAll('.live-date').forEach(el => el.textContent = dateStr);
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bg = type === 'success' ? 'bg-madrasah-800 border-emerald-600' : type === 'error' ? 'bg-red-600 border-red-500' : 'bg-amber-600 border-amber-500';
-            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'alert-circle';
-            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3 text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-x-full opacity-0`;
-            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-            requestAnimationFrame(() => toast.classList.remove('translate-x-full', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-x-full', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function showConfirm(title, message, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const okBtn = document.getElementById('confirm-ok');
-            const cancelBtn = document.getElementById('confirm-cancel');
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                okBtn.onclick = null;
-                cancelBtn.onclick = null;
-            };
-            cancelBtn.onclick = cleanup;
-            okBtn.onclick = () => { cleanup(); onConfirm(); };
-        }
-
         function getStatusBadge(status) {
             const map = {
                 'Hadir': 'bg-emerald-100 text-emerald-800 border-emerald-200',
                 'Terlambat': 'bg-amber-100 text-amber-800 border-amber-200',
                 'Izin': 'bg-blue-100 text-blue-800 border-blue-200',
                 'Sakit': 'bg-purple-100 text-purple-800 border-purple-200',
+                'Dinas Luar': 'bg-teal-100 text-teal-800 border-teal-200',
                 'Alpha': 'bg-red-100 text-red-800 border-red-200',
                 'Belum Absen': 'bg-slate-100 text-slate-600 border-slate-200'
             };
             return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${map[status] || map['Belum Absen']}">${escapeHtml(status)}</span>`;
         }
 
-        function getDeviceInfo() {
-            const ua = navigator.userAgent;
-            if (/Android/i.test(ua)) return 'Android';
-            if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
-            if (/Windows/i.test(ua)) return 'Windows PC';
-            if (/Mac/i.test(ua)) return 'Mac';
-            return 'Perangkat Web';
-        }
-
-        function getOptionalGPS() {
-            return new Promise((resolve) => {
-                if (!navigator.geolocation) return resolve('');
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => resolve(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
-                    () => resolve(''),
-                    { timeout: 3000, maximumAge: 60000 }
-                );
-            });
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
 
         // =========================================================================
-        // 3. INISIALISASI, AUTO-SEEDING & SINKRONISASI DATA RTDB
+        // 3. KONEKSI FIREBASE REALTIME DATABASE (REST API)
         // =========================================================================
-        async function initApp() {
-            updateLiveClock();
-            setInterval(updateLiveClock, 1000);
-            document.getElementById('footer-year').textContent = new Date().getFullYear();
+        async function rtdbRequest(path, method = 'GET', body = null) {
+            const cleanPath = path.replace(/^\/+/, '');
+            const url = `${FIREBASE_DB_URL}/${cleanPath}.json`;
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body !== null && method !== 'GET' && method !== 'DELETE') {
+                options.body = JSON.stringify(body);
+            }
 
-            await syncAllData(false);
-            restoreSession();
-            document.getElementById('loading-overlay').classList.add('hidden');
-            lucide.createIcons();
+            const res = await fetch(url, options);
+            if (res.status === 401 || res.status === 403) {
+                updateDbStatusUI('locked');
+                throw new Error('PERMISSION_DENIED');
+            }
+            if (!res.ok) {
+                updateDbStatusUI('error');
+                throw new Error(`HTTP_${res.status}`);
+            }
+            updateDbStatusUI('online');
+            return await res.json();
         }
 
-        async function syncAllData(showNotif = false) {
+        function objectToArray(obj) {
+            if (!obj || typeof obj !== 'object') return [];
+            return Object.keys(obj)
+                .map(key => ({ id: key, ...obj[key] }))
+                .filter(item => item !== null && typeof item === 'object');
+        }
+
+        async function seedInitialDataIfEmpty() {
+            if (state.users.length === 0) {
+                const defaultUsers = {
+                    admin_default: {
+                        nama: "Administrator Madrasah",
+                        nip: "-",
+                        jabatan: "Admin Sistem",
+                        username: "admin",
+                        password: "admin123",
+                        role: "admin",
+                        createdAt: new Date().toISOString()
+                    },
+                    guru_default_1: {
+                        nama: "Ahmad Fauzi, S.Pd.I",
+                        nip: "198804122015031002",
+                        jabatan: "Guru Kelas VI",
+                        username: "guru1",
+                        password: "guru123",
+                        role: "guru",
+                        createdAt: new Date().toISOString()
+                    }
+                };
+                await rtdbRequest('users', 'PUT', defaultUsers);
+                state.users = objectToArray(defaultUsers);
+            }
+        }
+
+        async function syncAllData(showSpinner = false) {
             const syncIcon = document.getElementById('sync-icon');
             if (syncIcon) syncIcon.classList.add('animate-spin');
+            if (showSpinner) showLoading(true, 'Menyinkronkan data dari Firebase RTDB...');
 
             try {
-                // 1. Cek & Ambil Users
-                let usersObj = await rtdbRequest('users', 'GET');
-                if (!usersObj) {
-                    // Auto-seeding data default jika /users.json masih kosong
-                    const defaultUsers = {
-                        admin_default: {
-                            username: "admin",
-                            password: "admin123",
-                            nama: "Administrator MIN 17",
-                            nip: "198001012005011001",
-                            jabatan: "Operator / Admin",
-                            role: "admin"
-                        },
-                        guru_default: {
-                            username: "guru1",
-                            password: "guru123",
-                            nama: "Ahmad Fauzi, S.Pd.I",
-                            nip: "198805122015031002",
-                            jabatan: "Guru Kelas",
-                            role: "guru"
-                        }
-                    };
-                    await rtdbRequest('users', 'PUT', defaultUsers);
-                    usersObj = defaultUsers;
-                }
-                state.users = Object.entries(usersObj).map(([id, val]) => ({ id, ...val }));
-                state.users.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+                const [usersObj, attObj, annObj, settingsObj] = await Promise.all([
+                    rtdbRequest('users', 'GET'),
+                    rtdbRequest('attendance', 'GET'),
+                    rtdbRequest('announcements', 'GET'),
+                    rtdbRequest('settings', 'GET')
+                ]);
 
-                // 2. Cek & Ambil Settings
-                let settingsObj = await rtdbRequest('settings', 'GET');
-                if (!settingsObj) {
-                    await rtdbRequest('settings', 'PUT', state.settings);
-                } else {
-                    state.settings = { ...state.settings, ...settingsObj };
-                }
-
-                // 3. Ambil Attendance
-                const attObj = await rtdbRequest('attendance', 'GET');
-                state.attendance = attObj ? Object.entries(attObj).map(([id, val]) => ({ id, ...val })) : [];
-                state.attendance.sort((a, b) => {
-                    if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
-                    return (b.checkIn || '').localeCompare(a.checkIn || '');
+                state.users = objectToArray(usersObj);
+                state.attendance = objectToArray(attObj).sort((a, b) => {
+                    const da = (a.date || '') + ' ' + (a.checkIn || '');
+                    const db = (b.date || '') + ' ' + (b.checkIn || '');
+                    return db.localeCompare(da);
                 });
+                state.announcements = objectToArray(annObj).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
-                // 4. Ambil Announcements
-                const annObj = await rtdbRequest('announcements', 'GET');
-                state.announcements = annObj ? Object.entries(annObj).map(([id, val]) => ({ id, ...val })) : [];
-                state.announcements.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-
-                // Verifikasi sesi user aktif jika sedang login
-                if (state.currentUser) {
-                    const freshMe = state.users.find(u => u.id === state.currentUser.id);
-                    if (!freshMe) {
-                        handleLogout('Akun Anda telah dihapus oleh Administrator.');
-                        return;
-                    }
-                    state.currentUser = freshMe;
-                    updateHeaderUserInfo();
+                if (settingsObj && typeof settingsObj === 'object') {
+                    state.settings = { ...state.settings, ...settingsObj };
+                } else {
+                    await rtdbRequest('settings', 'PUT', state.settings);
                 }
 
+                await seedInitialDataIfEmpty();
                 applySettingsToUI();
-                renderAllViews();
-                if (showNotif) showToast('Data berhasil disinkronkan dari Firebase RTDB.');
+
+                // Validasi ulang sesi pengguna aktif
+                if (state.currentUser) {
+                    const freshUser = state.users.find(u => u.id === state.currentUser.id);
+                    if (freshUser) {
+                        state.currentUser = freshUser;
+                        renderActiveAppView();
+                    } else {
+                        performLogout(false);
+                        showToast('Akun Anda telah dihapus oleh Admin.', 'warning');
+                    }
+                }
             } catch (err) {
-                console.error('RTDB Sync Error:', err);
                 if (err.message === 'PERMISSION_DENIED') {
                     openRulesModal();
-                } else if (showNotif) {
-                    showToast('Gagal menyinkronkan data. Periksa koneksi internet.', 'error');
+                    showToast('Akses Firebase RTDB ditolak (401). Silakan buka Rules terlebih dahulu.', 'error');
+                } else {
+                    updateDbStatusUI('error');
+                    showToast('Gagal terhubung ke Firebase RTDB. Periksa koneksi internet Anda.', 'error');
                 }
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
+                if (showSpinner) showLoading(false);
+                if (window.lucide) lucide.createIcons();
             }
         }
 
-        // =========================================================================
-        // 4. AUTENTIKASI & SESI LOGIN
-        // =========================================================================
-        function restoreSession() {
-            const savedUid = safeStorageGet('min17_rtdb_uid');
-            if (savedUid) {
-                const found = state.users.find(u => u.id === savedUid);
-                if (found) {
-                    loginSuccess(found, false);
-                    return;
-                }
-            }
-            document.getElementById('login-view').classList.remove('hidden');
-            document.getElementById('app-view').classList.add('hidden');
-        }
-
-        document.getElementById('toggle-login-pwd').addEventListener('click', () => {
-            const inp = document.getElementById('login-password');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
-        });
-
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (state.dbStatus === 'locked') {
-                openRulesModal();
-                return;
-            }
-            const username = document.getElementById('login-username').value.trim().toLowerCase();
-            const password = document.getElementById('login-password').value;
-
-            const btn = document.getElementById('login-submit-btn');
-            btn.disabled = true;
-            btn.innerHTML = '<span>Memverifikasi...</span>';
-
-            try {
-                // Pastikan data user terbaru sebelum verifikasi
-                if (!state.users.length) await syncAllData(false);
-                const user = state.users.find(u => (u.username || '').toLowerCase() === username && u.password === password);
-                if (user) {
-                    loginSuccess(user, true);
-                } else {
-                    showToast('Username atau kata sandi salah!', 'error');
-                }
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Sistem</span>';
-                lucide.createIcons();
-            }
-        });
-
-        function loginSuccess(user, showNotif = true) {
-            state.currentUser = user;
-            safeStorageSet('min17_rtdb_uid', user.id);
-
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('app-view').classList.remove('hidden');
-            document.getElementById('login-form').reset();
-
-            updateHeaderUserInfo();
-            buildNavigationTabs();
-
-            if (user.role === 'admin') {
-                document.getElementById('admin-panels').classList.remove('hidden');
-                document.getElementById('user-panels').classList.add('hidden');
-                switchTab('tab-admin-dashboard');
-            } else {
-                document.getElementById('admin-panels').classList.add('hidden');
-                document.getElementById('user-panels').classList.remove('hidden');
-                document.getElementById('user-history-month').value = getTodayStr().slice(0, 7);
-                switchTab('tab-user-dashboard');
-            }
-
-            applySettingsToUI();
-            renderAllViews();
-            if (showNotif) showToast(`Selamat datang, ${user.nama}!`);
-        }
-
-        function handleLogout(reason = '') {
-            state.currentUser = null;
-            safeStorageRemove('min17_rtdb_uid');
-            document.getElementById('app-view').classList.add('hidden');
-            document.getElementById('login-view').classList.remove('hidden');
-            if (reason) showToast(reason, 'warning');
-            else showToast('Anda telah keluar dari sistem.');
-            lucide.createIcons();
-        }
-
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            showConfirm('Keluar dari Sistem', 'Apakah Anda yakin ingin keluar dari akun ini?', () => handleLogout());
-        });
-
-        function updateHeaderUserInfo() {
-            if (!state.currentUser) return;
-            document.getElementById('nav-user-name').textContent = state.currentUser.nama;
-            document.getElementById('nav-user-role').textContent = state.currentUser.role === 'admin' ? 'Administrator' : (state.currentUser.jabatan || 'Guru');
-        }
-
-        // =========================================================================
-        // 5. NAVIGASI TAB
-        // =========================================================================
-        function buildNavigationTabs() {
-            const nav = document.getElementById('nav-tabs');
-            const tabs = state.currentUser.role === 'admin' ? [
-                { id: 'tab-admin-dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
-                { id: 'tab-admin-attendance', label: 'Data Absensi', icon: 'clipboard-list' },
-                { id: 'tab-admin-users', label: 'Pengguna & Guru', icon: 'users' },
-                { id: 'tab-admin-announcements', label: 'Pengumuman', icon: 'megaphone' },
-                { id: 'tab-admin-settings', label: 'Pengaturan', icon: 'settings' }
-            ] : [
-                { id: 'tab-user-dashboard', label: 'Absensi Hari Ini', icon: 'fingerprint' },
-                { id: 'tab-user-history', label: 'Riwayat Saya', icon: 'history' },
-                { id: 'tab-user-profile', label: 'Profil Saya', icon: 'user-circle' }
-            ];
-
-            nav.innerHTML = tabs.map(t => `
-                <button data-tab="${t.id}" onclick="switchTab('${t.id}')"
-                    class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
-                    <span>${t.label}</span>
-                </button>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.admin-tab-content, .user-tab-content').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(tabId);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.classList.add('bg-madrasah-800', 'text-white', 'shadow-sm');
-                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-                } else {
-                    btn.classList.remove('bg-madrasah-800', 'text-white', 'shadow-sm');
-                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-                }
-            });
-
-            if (tabId === 'tab-admin-settings') populateAdminSettingsForm();
-            if (tabId === 'tab-user-profile') populateUserProfileView();
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // 6. RENDER SEMUA TAMPILAN
-        // =========================================================================
         function applySettingsToUI() {
             const s = state.settings;
             document.getElementById('header-school-name').textContent = s.namaSekolah;
@@ -1331,106 +1276,221 @@
             document.getElementById('print-school-address').textContent = s.alamat || 'Aceh Barat, Provinsi Aceh';
             document.getElementById('print-headmaster-name').textContent = s.kepalaMadrasah || '-';
             document.getElementById('print-headmaster-nip').textContent = s.nipKepala || '-';
+
+            // Terapkan gambar latar login (default ./background.jpg + overlay + fallback gradient)
+            const loginView = document.getElementById('login-view');
+            if (loginView) {
+                const bgUrl = (s.loginBg || './background.jpg').replace(/['"()]/g, '');
+                loginView.style.backgroundImage = `linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.72)), url('${bgUrl}'), linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #0f172a 100%)`;
+            }
         }
 
-        function renderAllViews() {
+        // =========================================================================
+        // 4. AUTENTIKASI & NAVIGASI TAB
+        // =========================================================================
+        document.getElementById('toggle-login-pwd').addEventListener('click', () => {
+            const input = document.getElementById('login-password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (state.users.length === 0) {
+                await syncAllData(true);
+            }
+
+            const matched = state.users.find(
+                u => (u.username || '').toLowerCase() === username && String(u.password) === String(password)
+            );
+
+            if (!matched) {
+                showToast('Username atau kata sandi salah!', 'error');
+                return;
+            }
+
+            state.currentUser = matched;
+            localStorage.setItem(SESSION_KEY, matched.id);
+            document.getElementById('login-password').value = '';
+            showToast(`Selamat datang, ${matched.nama}!`);
+            enterApp();
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            const ok = await showConfirm('Keluar dari Sistem', 'Apakah Anda yakin ingin keluar dari akun ini?');
+            if (ok) performLogout(true);
+        });
+
+        function performLogout(notify = true) {
+            state.currentUser = null;
+            state.activeTab = null;
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            if (notify) showToast('Anda telah keluar dari sistem.', 'info');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function enterApp() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            document.getElementById('nav-user-name').textContent = state.currentUser.nama || '-';
+            document.getElementById('nav-user-role').textContent = state.currentUser.role === 'admin' ? 'Administrator' : 'Guru';
+
+            if (state.currentUser.role === 'admin') {
+                document.getElementById('admin-panels').classList.remove('hidden');
+                document.getElementById('user-panels').classList.add('hidden');
+                buildNavTabs([
+                    { id: 'tab-admin-dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                    { id: 'tab-admin-attendance', label: 'Data Absensi', icon: 'calendar-check' },
+                    { id: 'tab-admin-users', label: 'Pengguna & Guru', icon: 'users' },
+                    { id: 'tab-admin-announcements', label: 'Pengumuman', icon: 'megaphone' },
+                    { id: 'tab-admin-settings', label: 'Pengaturan', icon: 'settings' }
+                ]);
+                switchTab(state.activeTab || 'tab-admin-dashboard');
+            } else {
+                document.getElementById('admin-panels').classList.add('hidden');
+                document.getElementById('user-panels').classList.remove('hidden');
+                buildNavTabs([
+                    { id: 'tab-user-dashboard', label: 'Absensi Hari Ini', icon: 'fingerprint' },
+                    { id: 'tab-user-history', label: 'Riwayat Saya', icon: 'history' },
+                    { id: 'tab-user-profile', label: 'Profil & Sandi', icon: 'user-cog' }
+                ]);
+                const uMonth = document.getElementById('user-history-month');
+                if (uMonth && !uMonth.value) uMonth.value = getCurrentMonthStr();
+                switchTab(state.activeTab || 'tab-user-dashboard');
+            }
+            renderActiveAppView();
+        }
+
+        function buildNavTabs(tabs) {
+            const container = document.getElementById('nav-tabs');
+            container.innerHTML = tabs.map(t => `
+                <button data-tab="${t.id}" onclick="switchTab('${t.id}')"
+                    class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                    <span>${t.label}</span>
+                </button>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.admin-tab-content, .user-tab-content').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(tabId);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-madrasah-800 text-white shadow-xs';
+                } else {
+                    btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+            renderActiveAppView();
+        }
+
+        function renderActiveAppView() {
             if (!state.currentUser) return;
             if (state.currentUser.role === 'admin') {
                 renderAdminDashboard();
                 renderAdminAttendanceTable();
                 renderAdminUsersTable();
                 renderAdminAnnouncements();
+                populateAdminSettingsForm();
             } else {
                 renderUserDashboard();
                 renderUserHistory();
+                renderUserProfile();
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
-        // --- RENDER ADMIN DASHBOARD ---
+        // =========================================================================
+        // 5. FITUR ADMIN: DASHBOARD
+        // =========================================================================
         function renderAdminDashboard() {
             const today = getTodayStr();
             const teachers = state.users.filter(u => u.role === 'guru');
-            const todayAtts = state.attendance.filter(a => a.date === today);
+            const todayRecords = state.attendance.filter(a => a.date === today);
 
             let hadir = 0, terlambat = 0, izin = 0, belum = 0;
-            const rows = teachers.map(t => {
-                const att = todayAtts.find(a => a.userId === t.id);
+
+            const rowsHtml = teachers.map(guru => {
+                const rec = todayRecords.find(r => r.userId === guru.id);
                 let status = 'Belum Absen';
-                if (att) {
-                    status = att.status;
+                let checkIn = '-';
+                let checkOut = '-';
+                let notesHtml = '-';
+
+                if (rec) {
+                    status = rec.status || 'Hadir';
+                    checkIn = rec.checkIn || '-';
+                    checkOut = rec.checkOut || '-';
+                    notesHtml = escapeHtml(rec.notes || '-');
+                    if (rec.lat && rec.lng) {
+                        const mapUrl = `https://maps.google.com/?q=${encodeURIComponent(rec.lat)},${encodeURIComponent(rec.lng)}`;
+                        notesHtml += ` <a href="${mapUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-madrasah-700 hover:underline text-xs font-medium ml-1"><i data-lucide="map-pin" class="w-3 h-3"></i>GPS</a>`;
+                    }
                     if (status === 'Hadir') hadir++;
                     else if (status === 'Terlambat') terlambat++;
-                    else if (['Izin', 'Sakit'].includes(status)) izin++;
+                    else if (['Izin', 'Sakit', 'Dinas Luar'].includes(status)) izin++;
                 } else {
                     belum++;
                 }
-                const locInfo = att?.gps ? `<span class="block text-[10px] text-emerald-600 font-mono">GPS: ${escapeHtml(att.gps)}</span>` : '';
+
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="hover:bg-slate-50/70 transition">
                         <td class="py-3 px-4">
-                            <p class="font-semibold text-slate-800">${escapeHtml(t.nama)}</p>
-                            <p class="text-xs text-slate-400">NIP. ${escapeHtml(t.nip || '-')}</p>
+                            <p class="font-bold text-slate-800">${escapeHtml(guru.nama)}</p>
+                            <p class="text-xs text-slate-400 font-mono">NIP. ${escapeHtml(guru.nip || '-')}</p>
                         </td>
-                        <td class="py-3 px-4 text-slate-600">${escapeHtml(t.jabatan || '-')}</td>
-                        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(att?.checkIn || '-')}</td>
-                        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(att?.checkOut || '-')}</td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(guru.jabatan || '-')}</td>
+                        <td class="py-3 px-4 font-mono font-semibold text-slate-700">${escapeHtml(checkIn)}</td>
+                        <td class="py-3 px-4 font-mono font-semibold text-slate-700">${escapeHtml(checkOut)}</td>
                         <td class="py-3 px-4">${getStatusBadge(status)}</td>
-                        <td class="py-3 px-4 text-slate-500 text-xs">${escapeHtml(att?.notes || '-')}${locInfo}</td>
+                        <td class="py-3 px-4 text-slate-600 text-xs">${notesHtml}</td>
                     </tr>
                 `;
-            });
+            }).join('');
 
             document.getElementById('stat-total-guru').textContent = teachers.length;
             document.getElementById('stat-hadir').textContent = hadir;
             document.getElementById('stat-terlambat').textContent = terlambat;
             document.getElementById('stat-izin').textContent = izin;
             document.getElementById('stat-belum').textContent = belum;
-            document.getElementById('today-monitor-tbody').innerHTML = rows.length ? rows.join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data guru terdaftar.</td></tr>`;
+
+            document.getElementById('today-monitor-tbody').innerHTML = rowsHtml || `
+                <tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada data guru terdaftar.</td></tr>
+            `;
         }
 
-        // --- RENDER ADMIN ATTENDANCE TABLE ---
+        // =========================================================================
+        // 6. FITUR ADMIN: MANAJEMEN DATA ABSENSI (CRUD, FILTER, CSV, CETAK)
+        // =========================================================================
         function getFilteredAttendance() {
-            const search = document.getElementById('filter-search').value.trim().toLowerCase();
-            const fDate = document.getElementById('filter-date').value;
-            const fMonth = document.getElementById('filter-month').value;
-            const fStatus = document.getElementById('filter-status').value;
+            const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const dateVal = document.getElementById('filter-date')?.value || '';
+            const monthVal = document.getElementById('filter-month')?.value || '';
+            const statusVal = document.getElementById('filter-status')?.value || '';
 
-            return state.attendance.filter(a => {
-                const matchSearch = !search || (a.userName || '').toLowerCase().includes(search);
-                const matchDate = !fDate || a.date === fDate;
-                const matchMonth = !fMonth || (a.date || '').startsWith(fMonth);
-                const matchStatus = !fStatus || a.status === fStatus;
-                return matchSearch && matchDate && matchMonth && matchStatus;
+            return state.attendance.filter(rec => {
+                const nama = (rec.userName || '').toLowerCase();
+                if (search && !nama.includes(search)) return false;
+                if (dateVal && rec.date !== dateVal) return false;
+                if (monthVal && !(rec.date || '').startsWith(monthVal)) return false;
+                if (statusVal && rec.status !== statusVal) return false;
+                return true;
             });
         }
 
-        function renderAdminAttendanceTable() {
-            const filtered = getFilteredAttendance();
-            const tbody = document.getElementById('admin-attendance-tbody');
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data absensi yang sesuai filter.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = filtered.map(a => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3 px-4 whitespace-nowrap text-slate-700 font-medium">${formatIndoDate(a.date)}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(a.userName || 'Guru')}</td>
-                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkIn || '-')}</td>
-                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkOut || '-')}</td>
-                    <td class="py-3 px-4">${getStatusBadge(a.status)}</td>
-                    <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(a.notes || '-')}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap no-print">
-                        <button onclick="openAttendanceModal('${a.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                        <button onclick="deleteAttendance('${a.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition ml-1" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </td>
-                </tr>
-            `).join('');
-            lucide.createIcons();
-        }
-
         ['filter-search', 'filter-date', 'filter-month', 'filter-status'].forEach(id => {
-            document.getElementById(id).addEventListener('input', renderAdminAttendanceTable);
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', renderAdminAttendanceTable);
         });
 
         function resetAttendanceFilters() {
@@ -1441,69 +1501,211 @@
             renderAdminAttendanceTable();
         }
 
-        // --- RENDER ADMIN USERS TABLE ---
+        function renderAdminAttendanceTable() {
+            const list = getFilteredAttendance();
+            const tbody = document.getElementById('admin-attendance-tbody');
+            if (!tbody) return;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Tidak ada data absensi yang cocok dengan filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(rec => `
+                <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">${formatIndonesianDate(rec.date)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(rec.userName || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(rec.checkIn || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(rec.checkOut || '-')}</td>
+                    <td class="py-3 px-4">${getStatusBadge(rec.status)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(rec.notes || '-')}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                        <button onclick="openAttendanceModal('${rec.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteAttendance('${rec.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openAttendanceModal(editId = null) {
+            const modal = document.getElementById('attendance-modal');
+            const select = document.getElementById('am-user');
+            const teachers = state.users.filter(u => u.role === 'guru');
+
+            select.innerHTML = teachers.map(u => `<option value="${u.id}">${escapeHtml(u.nama)} (${escapeHtml(u.username)})</option>`).join('');
+
+            if (editId) {
+                const rec = state.attendance.find(a => a.id === editId);
+                if (!rec) return;
+                document.getElementById('att-modal-title').textContent = 'Edit Data Absensi';
+                document.getElementById('am-id').value = rec.id;
+                select.value = rec.userId;
+                document.getElementById('am-date').value = rec.date || getTodayStr();
+                document.getElementById('am-status').value = rec.status || 'Hadir';
+                document.getElementById('am-in').value = rec.checkIn || '';
+                document.getElementById('am-out').value = rec.checkOut || '';
+                document.getElementById('am-notes').value = rec.notes || '';
+            } else {
+                document.getElementById('att-modal-title').textContent = 'Tambah Absensi Manual';
+                document.getElementById('am-id').value = '';
+                document.getElementById('am-date').value = getTodayStr();
+                document.getElementById('am-status').value = 'Hadir';
+                document.getElementById('am-in').value = state.settings.jamMasuk || '07:30';
+                document.getElementById('am-out').value = '';
+                document.getElementById('am-notes').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAttendanceModal() {
+            const modal = document.getElementById('attendance-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('attendance-modal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('am-id').value || generateId('att');
+            const userId = document.getElementById('am-user').value;
+            const userObj = state.users.find(u => u.id === userId);
+            if (!userObj) {
+                showToast('Pilih guru terlebih dahulu.', 'error');
+                return;
+            }
+
+            const payload = {
+                userId,
+                userName: userObj.nama,
+                date: document.getElementById('am-date').value,
+                status: document.getElementById('am-status').value,
+                checkIn: document.getElementById('am-in').value || '-',
+                checkOut: document.getElementById('am-out').value || '-',
+                notes: document.getElementById('am-notes').value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                await rtdbRequest(`attendance/${id}`, 'PUT', payload);
+                closeAttendanceModal();
+                showToast('Data absensi berhasil disimpan.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menyimpan data absensi.', 'error');
+            }
+        });
+
+        async function deleteAttendance(id) {
+            const ok = await showConfirm('Hapus Data Absensi', 'Data absensi yang dihapus tidak dapat dikembalikan. Lanjutkan?');
+            if (!ok) return;
+            try {
+                await rtdbRequest(`attendance/${id}`, 'DELETE');
+                showToast('Data absensi berhasil dihapus.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menghapus data absensi.', 'error');
+            }
+        }
+
+        function exportAttendanceCSV() {
+            const list = getFilteredAttendance();
+            if (list.length === 0) {
+                showToast('Tidak ada data untuk diexport.', 'warning');
+                return;
+            }
+            const headers = ['Tanggal', 'Nama Guru', 'Jam Masuk', 'Jam Pulang', 'Status', 'Keterangan'];
+            const rows = list.map(r => [
+                r.date || '',
+                r.userName || '',
+                r.checkIn || '-',
+                r.checkOut || '-',
+                r.status || '',
+                (r.notes || '').replace(/"/g, '""')
+            ]);
+            const csv = [headers.join(','), ...rows.map(row => row.map(v => `"${v}"`).join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Absensi_MIN17_AcehBarat_${getTodayStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh.');
+        }
+
+        function printAttendanceReport() {
+            const dateVal = document.getElementById('filter-date').value;
+            const monthVal = document.getElementById('filter-month').value;
+            let periodText = 'Semua Data';
+            if (dateVal) periodText = `Tanggal: ${formatIndonesianDate(dateVal)}`;
+            else if (monthVal) periodText = `Bulan: ${monthVal}`;
+
+            document.getElementById('print-period-label').textContent = `Periode: ${periodText}`;
+            document.getElementById('print-today-date').textContent = getWIBDateObj().toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+            window.print();
+        }
+
+        // =========================================================================
+        // 7. FITUR ADMIN: MANAJEMEN PENGGUNA & GURU
+        // =========================================================================
+        document.getElementById('user-search-input').addEventListener('input', renderAdminUsersTable);
+
         function renderAdminUsersTable() {
-            const q = document.getElementById('user-search-input').value.trim().toLowerCase();
-            const list = state.users.filter(u =>
-                !q || (u.nama || '').toLowerCase().includes(q) || (u.nip || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q)
-            );
+            const q = (document.getElementById('user-search-input')?.value || '').trim().toLowerCase();
             const tbody = document.getElementById('admin-users-tbody');
-            tbody.innerHTML = list.length ? list.map(u => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(u.nama)}</td>
+            if (!tbody) return;
+
+            const filtered = state.users.filter(u =>
+                (u.nama || '').toLowerCase().includes(q) ||
+                (u.nip || '').toLowerCase().includes(q) ||
+                (u.username || '').toLowerCase().includes(q) ||
+                (u.jabatan || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Pengguna tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(u => `
+                <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(u.nama)}</td>
                     <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(u.nip || '-')}</td>
                     <td class="py-3 px-4 text-slate-600">${escapeHtml(u.jabatan || '-')}</td>
-                    <td class="py-3 px-4 font-mono text-xs text-madrasah-800 font-semibold">${escapeHtml(u.username)}</td>
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-madrasah-800">${escapeHtml(u.username)}</td>
                     <td class="py-3 px-4">
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
                             ${u.role === 'admin' ? 'Admin' : 'Guru'}
                         </span>
                     </td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <button onclick="openUserModal('${u.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit / Ubah Sandi"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                        <button onclick="deleteUser('${u.id}', '${escapeHtml(u.nama).replace(/'/g, "\\'")}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition ml-1" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <button onclick="openUserModal('${u.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Pengguna / Ubah Sandi">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteUser('${u.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Pengguna">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
                     </td>
                 </tr>
-            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Pengguna tidak ditemukan.</td></tr>`;
-            lucide.createIcons();
-        }
-        document.getElementById('user-search-input').addEventListener('input', renderAdminUsersTable);
-
-        // --- RENDER ADMIN ANNOUNCEMENTS ---
-        function renderAdminAnnouncements() {
-            const container = document.getElementById('admin-announcements-list');
-            if (!state.announcements.length) {
-                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada pengumuman. Klik "Buat Pengumuman" untuk menambahkan.</div>`;
-                return;
-            }
-            container.innerHTML = state.announcements.map(ann => `
-                <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 flex flex-col justify-between gap-3">
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <h4 class="font-bold text-slate-800 text-base">${escapeHtml(ann.title)}</h4>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="openAnnouncementModal('${ann.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                                <button onclick="deleteAnnouncement('${ann.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </div>
-                        </div>
-                        <p class="text-sm text-slate-600 mt-2 whitespace-pre-line">${escapeHtml(ann.content)}</p>
-                    </div>
-                    <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">Dipublikasikan: ${formatIndoDate((ann.createdAt || '').slice(0, 10))}</p>
-                </div>
             `).join('');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
-        // =========================================================================
-        // 7. CRUD ADMIN: PENGGUNA, ABSENSI, PENGUMUMAN, PENGATURAN
-        // =========================================================================
-        function openUserModal(userId = null) {
+        function openUserModal(editId = null) {
             const modal = document.getElementById('user-modal');
-            document.getElementById('user-modal-form').reset();
-            document.getElementById('um-id').value = '';
+            const pwdInput = document.getElementById('um-password');
+            const pwdHint = document.getElementById('um-pwd-hint');
 
-            if (userId) {
-                const u = state.users.find(x => x.id === userId);
+            if (editId) {
+                const u = state.users.find(x => x.id === editId);
                 if (!u) return;
                 document.getElementById('user-modal-title').textContent = 'Edit Data Pengguna';
                 document.getElementById('um-id').value = u.id;
@@ -1512,245 +1714,176 @@
                 document.getElementById('um-jabatan').value = u.jabatan || '';
                 document.getElementById('um-username').value = u.username || '';
                 document.getElementById('um-role').value = u.role || 'guru';
-                document.getElementById('um-password').value = u.password || '';
-                document.getElementById('um-password').required = true;
-                document.getElementById('um-pwd-hint').textContent = '(Bisa langsung diubah)';
+                pwdInput.value = '';
+                pwdInput.required = false;
+                pwdInput.placeholder = 'Kosongkan jika sandi tidak diubah';
+                pwdHint.textContent = '(Opsional)';
             } else {
                 document.getElementById('user-modal-title').textContent = 'Tambah Pengguna Baru';
-                document.getElementById('um-password').required = true;
-                document.getElementById('um-pwd-hint').textContent = '* (Wajib diisi)';
+                document.getElementById('um-id').value = '';
+                document.getElementById('um-nama').value = '';
+                document.getElementById('um-nip').value = '';
+                document.getElementById('um-jabatan').value = '';
+                document.getElementById('um-username').value = '';
+                document.getElementById('um-role').value = 'guru';
+                pwdInput.value = '';
+                pwdInput.required = true;
+                pwdInput.placeholder = 'Masukkan kata sandi';
+                pwdHint.textContent = '*';
             }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
+
         function closeUserModal() {
-            document.getElementById('user-modal').classList.add('hidden');
-            document.getElementById('user-modal').classList.remove('flex');
+            const modal = document.getElementById('user-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         document.getElementById('user-modal-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const id = document.getElementById('um-id').value;
-            const nama = document.getElementById('um-nama').value.trim();
-            const nip = document.getElementById('um-nip').value.trim();
-            const jabatan = document.getElementById('um-jabatan').value.trim();
-            const username = document.getElementById('um-username').value.trim().toLowerCase();
-            const role = document.getElementById('um-role').value;
-            const password = document.getElementById('um-password').value;
+            const existingId = document.getElementById('um-id').value;
+            const id = existingId || generateId('usr');
+            const username = document.getElementById('um-username').value.trim();
 
-            if (state.users.find(u => (u.username || '').toLowerCase() === username && u.id !== id)) {
+            const duplicate = state.users.find(u => (u.username || '').toLowerCase() === username.toLowerCase() && u.id !== id);
+            if (duplicate) {
                 showToast('Username sudah digunakan oleh pengguna lain!', 'error');
                 return;
             }
 
-            const payload = { nama, nip, jabatan, username, role, password };
+            const existingUser = existingId ? state.users.find(u => u.id === existingId) : null;
+            const newPwd = document.getElementById('um-password').value;
+
+            const payload = {
+                nama: document.getElementById('um-nama').value.trim(),
+                nip: document.getElementById('um-nip').value.trim() || '-',
+                jabatan: document.getElementById('um-jabatan').value.trim() || '-',
+                username,
+                role: document.getElementById('um-role').value,
+                password: newPwd ? newPwd : (existingUser ? existingUser.password : '123456'),
+                updatedAt: new Date().toISOString()
+            };
+
             try {
-                if (id) {
-                    await rtdbRequest(`users/${id}`, 'PATCH', payload);
-                    showToast('Data pengguna berhasil diperbarui.');
-                } else {
-                    await rtdbRequest('users', 'POST', payload);
-                    showToast('Pengguna baru berhasil ditambahkan.');
-                }
+                await rtdbRequest(`users/${id}`, 'PUT', payload);
                 closeUserModal();
+                showToast(existingId ? 'Data pengguna berhasil diperbarui.' : 'Pengguna baru berhasil ditambahkan.');
                 await syncAllData(false);
-            } catch (err) {
+            } catch {
                 showToast('Gagal menyimpan data pengguna.', 'error');
             }
         });
 
-        function deleteUser(id, nama) {
-            const target = state.users.find(u => u.id === id);
-            const adminCount = state.users.filter(u => u.role === 'admin').length;
-            if (target?.role === 'admin' && adminCount <= 1) {
-                showToast('Tidak dapat menghapus satu-satunya Admin terakhir!', 'error');
-                return;
-            }
+        async function deleteUser(id) {
             if (id === state.currentUser.id) {
-                showToast('Anda tidak dapat menghapus akun yang sedang digunakan.', 'error');
+                showToast('Anda tidak dapat menghapus akun yang sedang digunakan.', 'warning');
                 return;
             }
-            showConfirm('Hapus Pengguna', `Apakah Anda yakin ingin menghapus akun "${nama}"?`, async () => {
-                try {
-                    await rtdbRequest(`users/${id}`, 'DELETE');
-                    showToast('Pengguna berhasil dihapus.');
-                    await syncAllData(false);
-                } catch {
-                    showToast('Gagal menghapus pengguna.', 'error');
-                }
-            });
-        }
+            const target = state.users.find(u => u.id === id);
+            const ok = await showConfirm('Hapus Pengguna', `Yakin ingin menghapus akun "${target ? target.nama : ''}"?`);
+            if (!ok) return;
 
-        // --- CRUD ABSENSI ---
-        function openAttendanceModal(attId = null) {
-            const modal = document.getElementById('attendance-modal');
-            document.getElementById('attendance-modal-form').reset();
-            document.getElementById('am-id').value = '';
-
-            const select = document.getElementById('am-user');
-            select.innerHTML = state.users.filter(u => u.role === 'guru').map(u =>
-                `<option value="${u.id}">${escapeHtml(u.nama)} (${escapeHtml(u.username)})</option>`
-            ).join('');
-
-            if (attId) {
-                const a = state.attendance.find(x => x.id === attId);
-                if (!a) return;
-                document.getElementById('att-modal-title').textContent = 'Edit Data Absensi';
-                document.getElementById('am-id').value = a.id;
-                select.value = a.userId;
-                document.getElementById('am-date').value = a.date || getTodayStr();
-                document.getElementById('am-status').value = a.status || 'Hadir';
-                document.getElementById('am-in').value = a.checkIn || '';
-                document.getElementById('am-out').value = a.checkOut || '';
-                document.getElementById('am-notes').value = a.notes || '';
-            } else {
-                document.getElementById('att-modal-title').textContent = 'Tambah Absensi Manual';
-                document.getElementById('am-date').value = getTodayStr();
-                document.getElementById('am-in').value = state.settings.jamMasuk;
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function closeAttendanceModal() {
-            document.getElementById('attendance-modal').classList.add('hidden');
-            document.getElementById('attendance-modal').classList.remove('flex');
-        }
-
-        document.getElementById('attendance-modal-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('am-id').value;
-            const userId = document.getElementById('am-user').value;
-            const userObj = state.users.find(u => u.id === userId);
-            const payload = {
-                userId,
-                userName: userObj ? userObj.nama : 'Guru',
-                date: document.getElementById('am-date').value,
-                status: document.getElementById('am-status').value,
-                checkIn: document.getElementById('am-in').value,
-                checkOut: document.getElementById('am-out').value,
-                notes: document.getElementById('am-notes').value.trim()
-            };
             try {
-                if (id) {
-                    await rtdbRequest(`attendance/${id}`, 'PATCH', payload);
-                    showToast('Data absensi berhasil diperbarui.');
-                } else {
-                    await rtdbRequest('attendance', 'POST', payload);
-                    showToast('Data absensi berhasil ditambahkan.');
-                }
-                closeAttendanceModal();
+                await rtdbRequest(`users/${id}`, 'DELETE');
+                showToast('Pengguna berhasil dihapus.');
                 await syncAllData(false);
             } catch {
-                showToast('Gagal menyimpan data absensi.', 'error');
+                showToast('Gagal menghapus pengguna.', 'error');
             }
-        });
-
-        function deleteAttendance(id) {
-            showConfirm('Hapus Absensi', 'Apakah Anda yakin ingin menghapus data absensi ini?', async () => {
-                try {
-                    await rtdbRequest(`attendance/${id}`, 'DELETE');
-                    showToast('Data absensi berhasil dihapus.');
-                    await syncAllData(false);
-                } catch {
-                    showToast('Gagal menghapus data absensi.', 'error');
-                }
-            });
         }
 
-        // --- CRUD PENGUMUMAN ---
-        function openAnnouncementModal(annId = null) {
+        // =========================================================================
+        // 8. FITUR ADMIN: MANAJEMEN PENGUMUMAN
+        // =========================================================================
+        function renderAdminAnnouncements() {
+            const container = document.getElementById('admin-announcements-list');
+            if (!container) return;
+
+            if (state.announcements.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center text-slate-400 text-sm">Belum ada pengumuman yang diterbitkan.</div>`;
+                return;
+            }
+
+            container.innerHTML = state.announcements.map(ann => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-slate-800 text-base">${escapeHtml(ann.title)}</h4>
+                            <span class="text-[11px] text-slate-400 shrink-0">${ann.date ? formatIndonesianDate(ann.date) : ''}</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-2 whitespace-pre-line">${escapeHtml(ann.content)}</p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button onclick="openAnnouncementModal('${ann.id}')" class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition">Edit</button>
+                        <button onclick="deleteAnnouncement('${ann.id}')" class="px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAnnouncementModal(editId = null) {
             const modal = document.getElementById('announcement-modal');
-            document.getElementById('announcement-modal-form').reset();
-            document.getElementById('ann-id').value = '';
-            if (annId) {
-                const a = state.announcements.find(x => x.id === annId);
-                if (!a) return;
+            if (editId) {
+                const ann = state.announcements.find(a => a.id === editId);
+                if (!ann) return;
                 document.getElementById('ann-modal-title').textContent = 'Edit Pengumuman';
-                document.getElementById('ann-id').value = a.id;
-                document.getElementById('ann-title').value = a.title || '';
-                document.getElementById('ann-content').value = a.content || '';
+                document.getElementById('ann-id').value = ann.id;
+                document.getElementById('ann-title').value = ann.title || '';
+                document.getElementById('ann-content').value = ann.content || '';
             } else {
                 document.getElementById('ann-modal-title').textContent = 'Buat Pengumuman Baru';
+                document.getElementById('ann-id').value = '';
+                document.getElementById('ann-title').value = '';
+                document.getElementById('ann-content').value = '';
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
+
         function closeAnnouncementModal() {
-            document.getElementById('announcement-modal').classList.add('hidden');
-            document.getElementById('announcement-modal').classList.remove('flex');
+            const modal = document.getElementById('announcement-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         document.getElementById('announcement-modal-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const id = document.getElementById('ann-id').value;
+            const id = document.getElementById('ann-id').value || generateId('ann');
             const payload = {
                 title: document.getElementById('ann-title').value.trim(),
                 content: document.getElementById('ann-content').value.trim(),
+                date: getTodayStr(),
+                author: state.currentUser.nama,
                 createdAt: new Date().toISOString()
             };
             try {
-                if (id) {
-                    await rtdbRequest(`announcements/${id}`, 'PATCH', payload);
-                    showToast('Pengumuman berhasil diperbarui.');
-                } else {
-                    await rtdbRequest('announcements', 'POST', payload);
-                    showToast('Pengumuman berhasil diterbitkan.');
-                }
+                await rtdbRequest(`announcements/${id}`, 'PUT', payload);
                 closeAnnouncementModal();
+                showToast('Pengumuman berhasil diterbitkan.');
                 await syncAllData(false);
             } catch {
                 showToast('Gagal menyimpan pengumuman.', 'error');
             }
         });
 
-        function deleteAnnouncement(id) {
-            showConfirm('Hapus Pengumuman', 'Apakah Anda yakin ingin menghapus pengumuman ini?', async () => {
-                try {
-                    await rtdbRequest(`announcements/${id}`, 'DELETE');
-                    showToast('Pengumuman berhasil dihapus.');
-                    await syncAllData(false);
-                } catch {
-                    showToast('Gagal menghapus pengumuman.', 'error');
-                }
-            });
+        async function deleteAnnouncement(id) {
+            const ok = await showConfirm('Hapus Pengumuman', 'Apakah Anda yakin ingin menghapus pengumuman ini?');
+            if (!ok) return;
+            try {
+                await rtdbRequest(`announcements/${id}`, 'DELETE');
+                showToast('Pengumuman dihapus.');
+                await syncAllData(false);
+            } catch {
+                showToast('Gagal menghapus pengumuman.', 'error');
+            }
         }
 
-        // --- EXPORT CSV & PRINT ---
-        function exportAttendanceCSV() {
-            const data = getFilteredAttendance();
-            if (!data.length) { showToast('Tidak ada data untuk diexport.', 'warning'); return; }
-            const headers = ['Tanggal', 'Nama Guru', 'Jam Masuk', 'Jam Pulang', 'Status', 'Keterangan'];
-            const rows = data.map(a => [
-                a.date || '',
-                `"${(a.userName || '').replace(/"/g, '""')}"`,
-                a.checkIn || '-',
-                a.checkOut || '-',
-                a.status || '',
-                `"${(a.notes || '').replace(/"/g, '""')}"`
-            ]);
-            const csv = "\uFEFF" + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Absensi_MIN17_AcehBarat_${getTodayStr()}.csv`;
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast('File CSV berhasil diunduh.');
-        }
-
-        function printAttendanceReport() {
-            const fDate = document.getElementById('filter-date').value;
-            const fMonth = document.getElementById('filter-month').value;
-            let period = 'Semua Data';
-            if (fDate) period = `Tanggal ${formatIndoDate(fDate)}`;
-            else if (fMonth) period = `Bulan ${fMonth}`;
-            document.getElementById('print-period-label').textContent = `Periode: ${period}`;
-            document.getElementById('print-today-date').textContent = formatIndoDate(getTodayStr());
-            window.print();
-        }
-
-        // --- PENGATURAN SISTEM & AKUN ADMIN ---
+        // =========================================================================
+        // 9. FITUR ADMIN: PENGATURAN SISTEM & AKUN ADMIN
+        // =========================================================================
         function populateAdminSettingsForm() {
             const s = state.settings;
             document.getElementById('set-jam-masuk').value = s.jamMasuk || '07:30';
@@ -1759,11 +1892,41 @@
             document.getElementById('set-school-address').value = s.alamat || '';
             document.getElementById('set-headmaster-name').value = s.kepalaMadrasah || '';
             document.getElementById('set-headmaster-nip').value = s.nipKepala || '';
+            document.getElementById('set-login-bg').value = s.loginBg || './background.jpg';
 
             document.getElementById('admin-prof-name').value = state.currentUser.nama || '';
             document.getElementById('admin-prof-username').value = state.currentUser.username || '';
             document.getElementById('admin-prof-password').value = '';
         }
+
+        function resetLoginBgDefault() {
+            document.getElementById('set-login-bg').value = './background.jpg';
+            showToast('Latar login dikembalikan ke ./background.jpg. Klik Simpan Pengaturan untuk menerapkan.', 'warning');
+        }
+
+        document.getElementById('set-login-bg-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 1280;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('set-login-bg').value = compressed;
+                    showToast('Gambar berhasil dikompresi. Klik "Simpan Pengaturan Sistem" untuk menerapkan.');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
 
         document.getElementById('system-settings-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1773,7 +1936,8 @@
                 namaSekolah: document.getElementById('set-school-name').value.trim(),
                 alamat: document.getElementById('set-school-address').value.trim(),
                 kepalaMadrasah: document.getElementById('set-headmaster-name').value.trim(),
-                nipKepala: document.getElementById('set-headmaster-nip').value.trim()
+                nipKepala: document.getElementById('set-headmaster-nip').value.trim(),
+                loginBg: document.getElementById('set-login-bg').value.trim() || './background.jpg'
             };
             try {
                 await rtdbRequest('settings', 'PUT', payload);
@@ -1787,50 +1951,67 @@
         document.getElementById('admin-profile-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nama = document.getElementById('admin-prof-name').value.trim();
-            const username = document.getElementById('admin-prof-username').value.trim().toLowerCase();
-            const password = document.getElementById('admin-prof-password').value;
+            const username = document.getElementById('admin-prof-username').value.trim();
+            const newPwd = document.getElementById('admin-prof-password').value;
 
-            if (state.users.find(u => (u.username || '').toLowerCase() === username && u.id !== state.currentUser.id)) {
-                showToast('Username sudah dipakai akun lain.', 'error');
+            const duplicate = state.users.find(u => (u.username || '').toLowerCase() === username.toLowerCase() && u.id !== state.currentUser.id);
+            if (duplicate) {
+                showToast('Username sudah dipakai pengguna lain.', 'error');
                 return;
             }
-            const payload = { nama, username };
-            if (password) payload.password = password;
+
+            const payload = {
+                ...state.currentUser,
+                nama,
+                username,
+                password: newPwd ? newPwd : state.currentUser.password,
+                updatedAt: new Date().toISOString()
+            };
+            delete payload.id;
+
             try {
-                await rtdbRequest(`users/${state.currentUser.id}`, 'PATCH', payload);
-                document.getElementById('admin-prof-password').value = '';
+                await rtdbRequest(`users/${state.currentUser.id}`, 'PUT', payload);
                 showToast('Akun Admin berhasil diperbarui.');
                 await syncAllData(false);
             } catch {
-                showToast('Gagal memperbarui akun admin.', 'error');
+                showToast('Gagal memperbarui akun Admin.', 'error');
             }
         });
 
         // =========================================================================
-        // 8. FITUR USER / GURU
+        // 10. FITUR USER / GURU: ABSENSI, IZIN, RIWAYAT & PROFIL
         // =========================================================================
-        function getUserTodayAttendance() {
-            const today = getTodayStr();
-            return state.attendance.find(a => a.userId === state.currentUser.id && a.date === today);
+        function getOptionalGPS() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) return resolve(null);
+                navigator.geolocation.getCurrentPosition(
+                    pos => resolve({ lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) }),
+                    () => resolve(null),
+                    { timeout: 4000, enableHighAccuracy: false }
+                );
+            });
         }
 
         function renderUserDashboard() {
             const u = state.currentUser;
-            document.getElementById('user-welcome-name').textContent = u.nama;
+            const today = getTodayStr();
+            const todayRec = state.attendance.find(a => a.userId === u.id && a.date === today);
+
+            document.getElementById('user-welcome-name').textContent = u.nama || 'Guru';
             document.getElementById('user-welcome-info').textContent = `NIP. ${u.nip || '-'} • ${u.jabatan || 'Guru'}`;
 
-            // Pengumuman terbaru
+            // Pengumuman untuk Guru
             const annContainer = document.getElementById('user-announcements-container');
-            if (state.announcements.length) {
+            if (state.announcements.length > 0) {
                 annContainer.classList.remove('hidden');
                 annContainer.innerHTML = state.announcements.slice(0, 2).map(ann => `
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
                         <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                             <i data-lucide="megaphone" class="w-4 h-4"></i>
                         </div>
-                        <div class="text-sm">
-                            <h4 class="font-bold text-amber-900">${escapeHtml(ann.title)}</h4>
-                            <p class="text-amber-800/90 text-xs mt-0.5 whitespace-pre-line">${escapeHtml(ann.content)}</p>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-amber-900">${escapeHtml(ann.title)}</h4>
+                            <p class="text-xs text-amber-800/90 mt-0.5 whitespace-pre-line">${escapeHtml(ann.content)}</p>
                         </div>
                     </div>
                 `).join('');
@@ -1838,93 +2019,113 @@
                 annContainer.classList.add('hidden');
             }
 
-            const todayAtt = getUserTodayAttendance();
             const btnIn = document.getElementById('btn-check-in');
             const btnOut = document.getElementById('btn-check-out');
             const btnLeave = document.getElementById('btn-submit-leave');
 
-            if (!todayAtt) {
-                document.getElementById('user-today-status-text').innerHTML = 'Belum Melakukan Absensi';
+            if (todayRec) {
+                document.getElementById('user-today-status-text').textContent = `Status: ${todayRec.status}`;
+                document.getElementById('user-today-in').textContent = todayRec.checkIn || '--:--';
+                document.getElementById('user-today-out').textContent = todayRec.checkOut || '--:--';
+
+                const isLeave = ['Izin', 'Sakit', 'Dinas Luar'].includes(todayRec.status);
+                btnIn.disabled = true;
+                btnLeave.disabled = true;
+                btnOut.disabled = isLeave || (todayRec.checkOut && todayRec.checkOut !== '-');
+            } else {
+                document.getElementById('user-today-status-text').textContent = 'Belum Melakukan Absensi';
                 document.getElementById('user-today-in').textContent = '--:--';
                 document.getElementById('user-today-out').textContent = '--:--';
+
                 btnIn.disabled = false;
                 btnOut.disabled = true;
                 btnLeave.disabled = false;
-            } else {
-                document.getElementById('user-today-status-text').innerHTML = `${escapeHtml(todayAtt.status)} ${todayAtt.notes ? `<span class="text-xs font-normal text-emerald-200">(${escapeHtml(todayAtt.notes)})</span>` : ''}`;
-                document.getElementById('user-today-in').textContent = todayAtt.checkIn || '--:--';
-                document.getElementById('user-today-out').textContent = todayAtt.checkOut || '--:--';
-                btnIn.disabled = true;
-                btnLeave.disabled = true;
-                const isPresent = ['Hadir', 'Terlambat'].includes(todayAtt.status);
-                btnOut.disabled = !(isPresent && !todayAtt.checkOut);
             }
         }
 
         async function handleUserCheckIn() {
-            if (getUserTodayAttendance()) { showToast('Anda sudah melakukan absensi hari ini.', 'warning'); return; }
-            const btn = document.getElementById('btn-check-in');
-            btn.disabled = true;
-            btn.innerHTML = '<span>Mencatat Absensi...</span>';
+            const btnIn = document.getElementById('btn-check-in');
+            btnIn.disabled = true;
+
+            const today = getTodayStr();
+            const nowHM = getCurrentTimeHM();
+            const batasMasuk = state.settings.jamMasuk || '07:30';
+            const status = nowHM > batasMasuk ? 'Terlambat' : 'Hadir';
+            const gps = await getOptionalGPS();
+
+            const id = generateId('att');
+            const payload = {
+                userId: state.currentUser.id,
+                userName: state.currentUser.nama,
+                date: today,
+                checkIn: nowHM,
+                checkOut: '-',
+                status,
+                notes: status === 'Terlambat' ? `Masuk melewati batas ${batasMasuk} WIB` : 'Tepat waktu',
+                lat: gps ? gps.lat : null,
+                lng: gps ? gps.lng : null,
+                createdAt: new Date().toISOString()
+            };
 
             try {
-                const nowTime = getCurrentTimeStr();
-                const jamMasukLimit = state.settings.jamMasuk || '07:30';
-                const status = nowTime > jamMasukLimit ? 'Terlambat' : 'Hadir';
-                const gps = await getOptionalGPS();
-                const device = getDeviceInfo();
-
-                await rtdbRequest('attendance', 'POST', {
-                    userId: state.currentUser.id,
-                    userName: state.currentUser.nama,
-                    date: getTodayStr(),
-                    checkIn: nowTime,
-                    checkOut: '',
-                    status,
-                    gps,
-                    device,
-                    notes: `${status === 'Terlambat' ? `Lewat batas ${jamMasukLimit}` : 'Tepat waktu'} (${device})`
-                });
-                showToast(`Absen Masuk berhasil (${nowTime} WIB) - ${status}`);
+                await rtdbRequest(`attendance/${id}`, 'PUT', payload);
+                showToast(`Absen masuk berhasil dicatat (${nowHM} WIB - ${status}).`);
                 await syncAllData(false);
             } catch {
+                btnIn.disabled = false;
                 showToast('Gagal menyimpan absen masuk.', 'error');
-                btn.disabled = false;
-            } finally {
-                btn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i><span>ABSEN MASUK</span>';
-                lucide.createIcons();
             }
         }
 
         async function handleUserCheckOut() {
-            const todayAtt = getUserTodayAttendance();
-            if (!todayAtt || todayAtt.checkOut) { showToast('Tidak dapat melakukan absen pulang.', 'warning'); return; }
-            const nowTime = getCurrentTimeStr();
+            const today = getTodayStr();
+            const todayRec = state.attendance.find(a => a.userId === state.currentUser.id && a.date === today);
+            if (!todayRec) return;
+
+            const btnOut = document.getElementById('btn-check-out');
+            btnOut.disabled = true;
+            const nowHM = getCurrentTimeHM();
+
             try {
-                await rtdbRequest(`attendance/${todayAtt.id}`, 'PATCH', { checkOut: nowTime });
-                showToast(`Absen Pulang berhasil (${nowTime} WIB).`);
+                await rtdbRequest(`attendance/${todayRec.id}`, 'PATCH', {
+                    checkOut: nowHM,
+                    updatedAt: new Date().toISOString()
+                });
+                showToast(`Absen pulang berhasil dicatat (${nowHM} WIB).`);
                 await syncAllData(false);
             } catch {
+                btnOut.disabled = false;
                 showToast('Gagal menyimpan absen pulang.', 'error');
             }
         }
 
         document.getElementById('user-leave-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (getUserTodayAttendance()) { showToast('Anda sudah memiliki catatan absensi hari ini.', 'warning'); return; }
+            const today = getTodayStr();
+            const existing = state.attendance.find(a => a.userId === state.currentUser.id && a.date === today);
+            if (existing) {
+                showToast('Anda sudah memiliki catatan absensi hari ini.', 'warning');
+                return;
+            }
+
             const status = document.getElementById('leave-status').value;
             const notes = document.getElementById('leave-notes').value.trim();
+            const id = generateId('att');
+
+            const payload = {
+                userId: state.currentUser.id,
+                userName: state.currentUser.nama,
+                date: today,
+                checkIn: '-',
+                checkOut: '-',
+                status,
+                notes,
+                createdAt: new Date().toISOString()
+            };
+
             try {
-                await rtdbRequest('attendance', 'POST', {
-                    userId: state.currentUser.id,
-                    userName: state.currentUser.nama,
-                    date: getTodayStr(),
-                    checkIn: '',
-                    checkOut: '',
-                    status,
-                    notes
-                });
-                document.getElementById('user-leave-form').reset();
+                await rtdbRequest(`attendance/${id}`, 'PUT', payload);
+                document.getElementById('leave-notes').value = '';
                 showToast(`Pengajuan ${status} berhasil dikirim.`);
                 await syncAllData(false);
             } catch {
@@ -1932,63 +2133,109 @@
             }
         });
 
+        document.getElementById('user-history-month').addEventListener('input', renderUserHistory);
+
         function renderUserHistory() {
-            const monthFilter = document.getElementById('user-history-month').value;
-            const myAtts = state.attendance.filter(a => a.userId === state.currentUser.id && (!monthFilter || (a.date || '').startsWith(monthFilter)));
-            let h = 0, t = 0, i = 0, s = 0;
-            myAtts.forEach(a => {
-                if (a.status === 'Hadir') h++;
-                else if (a.status === 'Terlambat') t++;
-                else if (a.status === 'Izin') i++;
-                else if (a.status === 'Sakit') s++;
+            const monthVal = document.getElementById('user-history-month')?.value || getCurrentMonthStr();
+            const myRecords = state.attendance.filter(
+                a => a.userId === state.currentUser.id && (a.date || '').startsWith(monthVal)
+            );
+
+            let hadir = 0, terlambat = 0, izin = 0, sakit = 0;
+            myRecords.forEach(r => {
+                if (r.status === 'Hadir') hadir++;
+                else if (r.status === 'Terlambat') terlambat++;
+                else if (r.status === 'Izin' || r.status === 'Dinas Luar') izin++;
+                else if (r.status === 'Sakit') sakit++;
             });
-            document.getElementById('u-stat-hadir').textContent = h;
-            document.getElementById('u-stat-terlambat').textContent = t;
-            document.getElementById('u-stat-izin').textContent = i;
-            document.getElementById('u-stat-sakit').textContent = s;
+
+            document.getElementById('u-stat-hadir').textContent = hadir;
+            document.getElementById('u-stat-terlambat').textContent = terlambat;
+            document.getElementById('u-stat-izin').textContent = izin;
+            document.getElementById('u-stat-sakit').textContent = sakit;
 
             const tbody = document.getElementById('user-history-tbody');
-            tbody.innerHTML = myAtts.length ? myAtts.map(a => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3 px-4 font-medium text-slate-700">${formatIndoDate(a.date)}</td>
-                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkIn || '-')}</td>
-                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(a.checkOut || '-')}</td>
-                    <td class="py-3 px-4">${getStatusBadge(a.status)}</td>
-                    <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(a.notes || '-')}</td>
-                </tr>
-            `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada riwayat absensi pada periode ini.</td></tr>`;
-        }
-        document.getElementById('user-history-month').addEventListener('change', renderUserHistory);
+            if (myRecords.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada riwayat absensi pada bulan ini.</td></tr>`;
+                return;
+            }
 
-        function populateUserProfileView() {
+            tbody.innerHTML = myRecords.map(r => `
+                <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">${formatIndonesianDate(r.date)}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(r.checkIn || '-')}</td>
+                    <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(r.checkOut || '-')}</td>
+                    <td class="py-3 px-4">${getStatusBadge(r.status)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(r.notes || '-')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUserProfile() {
             const u = state.currentUser;
             document.getElementById('prof-view-nama').textContent = u.nama || '-';
             document.getElementById('prof-view-nip').textContent = u.nip || '-';
             document.getElementById('prof-view-jabatan').textContent = u.jabatan || '-';
             document.getElementById('prof-view-username').textContent = u.username || '-';
-            document.getElementById('user-password-form').reset();
         }
 
         document.getElementById('user-password-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const oldPwd = document.getElementById('u-old-password').value;
             const newPwd = document.getElementById('u-new-password').value;
-            if (oldPwd !== state.currentUser.password) {
+
+            if (String(oldPwd) !== String(state.currentUser.password)) {
                 showToast('Kata sandi lama tidak sesuai!', 'error');
                 return;
             }
+
             try {
-                await rtdbRequest(`users/${state.currentUser.id}`, 'PATCH', { password: newPwd });
-                document.getElementById('user-password-form').reset();
-                showToast('Kata sandi Anda berhasil diubah.');
+                await rtdbRequest(`users/${state.currentUser.id}`, 'PATCH', {
+                    password: newPwd,
+                    updatedAt: new Date().toISOString()
+                });
+                document.getElementById('u-old-password').value = '';
+                document.getElementById('u-new-password').value = '';
+                showToast('Kata sandi berhasil diperbarui.');
                 await syncAllData(false);
             } catch {
                 showToast('Gagal mengubah kata sandi.', 'error');
             }
         });
 
-        // Mulai Aplikasi
-        window.onload = initApp;
+        // =========================================================================
+        // 11. INISIALISASI APLIKASI
+        // =========================================================================
+        async function initApp() {
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            if (window.lucide) lucide.createIcons();
+
+            await syncAllData(true);
+
+            const savedUserId = localStorage.getItem(SESSION_KEY);
+            if (savedUserId) {
+                const found = state.users.find(u => u.id === savedUserId);
+                if (found) {
+                    state.currentUser = found;
+                    enterApp();
+                } else {
+                    localStorage.removeItem(SESSION_KEY);
+                    document.getElementById('login-view').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('login-view').classList.remove('hidden');
+            }
+
+            // Sinkronisasi otomatis latar belakang setiap 30 detik
+            setInterval(() => {
+                if (state.dbStatus === 'online') {
+                    syncAllData(false);
+                }
+            }, 30000);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
